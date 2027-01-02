@@ -5,15 +5,15 @@
 <h1 align="center">Sound Downloader Desktop</h1>
 
 <p align="center">
-  <b>Télécharge tous les sons d’une liste depuis Freesound et BigSoundBank et les classe dans des dossiers</b><br>
+  <b>Télécharge tous les sons d’une liste depuis Freesound, BigSoundBank et OpenGameArt et les classe dans des dossiers</b><br>
   Windows · Linux · macOS · vos propres comptes · 11 langues
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence : Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Windows, Linux et macOS" src="https://img.shields.io/badge/Windows%2010%2B%20%7C%20Linux%20%7C%20macOS%2013%2B-0b5563">
-  <a href="../../releases/latest"><img alt="Version 1.0" src="https://img.shields.io/badge/Version-1.0-success"></a>
-  <img alt="Internet : Freesound et BigSoundBank uniquement" src="https://img.shields.io/badge/Internet-Freesound%20and%20BigSoundBank%20only-lightgrey">
+  <a href="../../releases/latest"><img alt="Version 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
+  <img alt="Internet : Freesound, BigSoundBank et OpenGameArt uniquement" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
 <p align="center">
@@ -50,14 +50,14 @@ Vous avez une page remplie de liens vers des sons, pour un jeu, un film ou une f
 
 | Système | Fichier | Premier lancement |
 |---|---|---|
-| Windows | `Sound-Downloader-Desktop-v1.0-Windows-x64-Setup.exe` | Lancez l’installateur. Le programme n’est pas signé avec un certificat payant ; Windows peut donc afficher « Windows a protégé votre ordinateur » : choisissez **Informations complémentaires > Exécuter quand même**. |
-| Linux | `Sound-Downloader-Desktop-v1.0-Linux-x86_64.AppImage` | Pour toutes les distributions : rendez le fichier exécutable (`chmod +x <fichier>`), puis lancez-le. |
-| macOS, Puce Apple (M1 ou ultérieure) | `Sound-Downloader-Desktop-v1.0-macOS-arm64.tar.xz` | Décompressez le fichier par un double-clic, ou avec `tar -xf <fichier>` dans le Terminal, puis déplacez l’application dans « Applications ». Elle n’est pas notariée par Apple ; macOS bloque donc le premier lancement : ouvrez **Réglages Système > Confidentialité et sécurité** et choisissez **Ouvrir quand même**. |
-| macOS, Processeur Intel | `Sound-Downloader-Desktop-v1.0-macOS-x64.tar.xz` | ↑ |
+| Windows | `Sound-Downloader-Desktop-v2.0-Windows-x64-Setup.exe` | Lancez l’installateur. Le programme n’est pas signé avec un certificat payant ; Windows peut donc afficher « Windows a protégé votre ordinateur » : choisissez **Informations complémentaires > Exécuter quand même**. |
+| Linux | `Sound-Downloader-Desktop-v2.0-Linux-x86_64.AppImage` | Pour toutes les distributions : rendez le fichier exécutable (`chmod +x <fichier>`), puis lancez-le. |
+| macOS, Puce Apple (M1 ou ultérieure) | `Sound-Downloader-Desktop-v2.0-macOS-arm64.tar.xz` | Décompressez le fichier par un double-clic, ou avec `tar -xf <fichier>` dans le Terminal, puis déplacez l’application dans « Applications ». Elle n’est pas notariée par Apple ; macOS bloque donc le premier lancement : ouvrez **Réglages Système > Confidentialité et sécurité** et choisissez **Ouvrir quand même**. |
+| macOS, Processeur Intel | `Sound-Downloader-Desktop-v2.0-macOS-x64.tar.xz` | ↑ |
 
 ## Utilisation
 
-1. Connectez-vous à Freesound et à BigSoundBank. Cela se fait sur la page du site, à l’intérieur de l’application.
+1. Connectez-vous à Freesound et à BigSoundBank. Cela se fait sur la page du site, à l’intérieur de l’application. OpenGameArt ne demande pas de compte.
 2. Choisissez **Ouvrir une liste** ou déposez le fichier dans la fenêtre. Plusieurs listes sont possibles.
 3. Décochez ce dont vous n’avez pas besoin et choisissez **Télécharger**.
 4. Pour BigSoundBank, une étape vous revient : l’application ajoute les sons à vos favoris et ouvre la page de votre compte ; vous y cliquez sur **Download**. L’application récupère le fichier ZIP, range les sons et retire les cœurs qu’elle a ajoutés. Au-delà d’environ 1 Go, sélectionnez les sons en plusieurs fois.
@@ -74,6 +74,7 @@ Toute page contenant des liens vers des pages de sons convient. Un petit texte �
 <ul>
   <li><a href="https://freesound.org/people/NAME/sounds/12345/">Small bell</a> <small>two strokes · NAME · 1.2 MB · CC BY 4.0</small></li>
   <li><a href="https://bigsoundbank.com/s0042.html">Church bell</a></li>
+  <li><a href="https://opengameart.org/content/NAME">Frogs (frogs.zip)</a></li>
 </ul>
 ```
 
@@ -81,7 +82,8 @@ Toute page contenant des liens vers des pages de sons convient. Un petit texte �
 
 - **Freesound :** un son à la fois, par le bouton de téléchargement du site, avec une pause d’au moins deux secondes. Si le site demande de patienter, l’application attend le temps indiqué.
 - **BigSoundBank** demande aux programmes de ne pas récupérer ses fichiers audio un par un et propose « Download favorites » à la place ([ai.txt](https://bigsoundbank.com/ai.txt)). L’application suit exactement cette voie, et c’est une personne qui lance le téléchargement. Le site est l’œuvre d’une seule personne et vit de [dons](https://bigsoundbank.com/donation.html).
-- La licence de chaque son s’applique. Ce projet n’a aucun lien avec ces deux sites.
+- **OpenGameArt :** l’application ouvre la page de l’œuvre et télécharge les fichiers qui y figurent. Si le texte du lien dans votre liste nomme l’un d’eux, comme « Frogs (frogs.zip) », seul celui-ci est téléchargé. Les fichiers ZIP restent tels quels. Au moins dix secondes séparent deux requêtes, comme le site le demande dans son [robots.txt](https://opengameart.org/robots.txt).
+- La licence de chaque son s’applique. Ce projet n’a aucun lien avec ces sites.
 
 ## Confidentialité
 
@@ -95,7 +97,7 @@ Nécessite [Node.js](https://nodejs.org) 22.12 ou une version ultérieure.
 npm install
 npm start              # lancer depuis le code source
 npm test               # tests des différentes parties
-npm run test:app       # tests de l’application entière avec des copies des deux sites
+npm run test:app       # tests de l’application entière avec des copies des sites
 npm run build:windows  # créer les fichiers dans dist/
 npm run build:linux
 npm run build:mac

@@ -9,6 +9,7 @@ import { DebugLog } from '../src/main/debugLog.js';
 import { Engine, Outcome } from '../src/main/engine.js';
 import { Freesound } from '../src/main/freesound.js';
 import { ListStore } from '../src/main/listStore.js';
+import { OpenGameArt } from '../src/main/openGameArt.js';
 import { Problem, Status, keyOf, soundItem, waitsForPage } from '../src/main/models.js';
 import { Settings } from '../src/main/settings.js';
 import { SiteWeb } from '../src/main/siteWeb.js';
@@ -16,7 +17,7 @@ import { Storage } from '../src/main/storage.js';
 import { readZip } from '../src/main/zip.js';
 import { FakeSites, nodeSend } from './fakeSites.js';
 
-let folder, sites, settings, store, log, freesound, bank, engine;
+let folder, sites, settings, store, log, freesound, bank, direct, engine;
 
 beforeEach(async () => {
   folder = fs.mkdtempSync(path.join(os.tmpdir(), 'sounds-'));
@@ -28,9 +29,10 @@ beforeEach(async () => {
   const web = new SiteWeb(nodeSend);
   freesound = new Freesound(web, sites.base);
   bank = new BigSoundBank(web, sites.base);
+  direct = { FREESOUND: freesound, OPENGAMEART: new OpenGameArt(web, sites.base) };
   settings.update({ folder: path.join(folder, 'out') });
   engine = new Engine({
-    settings, store, log, freesound, bank, storage: new Storage(folder, settings), temp: path.join(folder, 'data', 'parts'), timeFactor: 0.001,
+    settings, store, log, direct, bank, storage: new Storage(folder, settings), temp: path.join(folder, 'data', 'parts'), timeFactor: 0.001,
   });
 });
 
@@ -47,6 +49,9 @@ const fsItem = (id, category = 'Bells') => soundItem({
 });
 const bankItem = (number, category = 'Wood') => soundItem({
   site: 'BIGSOUNDBANK', id: number.replace(/^0+/, ''), url: `https://bigsoundbank.com/s${number}.html`, title: `Bank ${number}`, list: 'My list', category, sizeBytes: 200_000,
+});
+const work = (id, title = `Work ${id}`, author = '') => soundItem({
+  site: 'OPENGAMEART', id, url: `https://opengameart.org/content/${id}`, title, list: 'My list', category: 'Animals', author,
 });
 const file = (name) => path.join(folder, 'out', name);
 const run = async () => {
@@ -94,6 +99,80 @@ test('downloads from both sites', async () => {
   assert.match(credits, /Attribution 4\.0 – http:\/\/creativecommons\.org\/licenses\/by\/4\.0\//);
   assert.match(credits, /https:\/\/bigsoundbank\.com\/s0042\.html/);
   assert.deepEqual(fs.readdirSync(path.join(folder, 'data', 'parts')), [], 'nothing is left behind');
+});
+
+test('OpenGameArt needs no account', async () => {
+  sites.freesoundIn = false;
+  sites.bankIn = false;
+  store.add([work('frog-calls'), work('door-set')]);
+  const result = await run();
+  assert.equal(result.outcome, Outcome.FINISHED);
+  assert.equal(result.done, 2);
+  assert.equal(result.percent, 100);
+  assert.deepEqual(fs.readFileSync(file('My list/Animals/frog.zip')), sites.audio('frog.zip'), 'ZIP files stay as they are');
+  for (const name of sites.works['door-set']) assert.deepEqual(fs.readFileSync(file(`My list/Animals/${name}`)), sites.audio(name));
+  assert.deepEqual(store.get('OPENGAMEART:door-set').files.map((f) => f.name), ['door_open.wav', 'door close.wav', 'door_lock.wav']);
+  const credits = fs.readFileSync(file('My list/Credits.txt'), 'utf8');
+  assert.ok(credits.includes('door close.wav\r\ndoor_lock.wav\r\n  “Work door-set” – TesterD (OpenGameArt)'), credits);
+  assert.ok(credits.includes('CC0, CC-BY 3.0 – http://creativecommons.org/publicdomain/zero/1.0/, http://creativecommons.org/licenses/by/3.0/'), credits);
+  assert.ok(credits.includes('Please name "TesterD"') && credits.includes('https://opengameart.org/content/frog-calls'), credits);
+  assert.ok(!sites.requests.some((r) => /account|login|\/home\/|preview|comment/.test(r)), 'nobody signs in there, and only the files of the work are loaded');
+  assert.deepEqual(fs.readdirSync(path.join(folder, 'data', 'parts')), [], 'nothing is left behind');
+
+  await engine.startZip();
+  assert.equal(engine.run.done, 2);
+  assert.equal(engine.run.percent, 100);
+  await readZip(engine.run.zip, async (names) => {
+    assert.deepEqual(new Set(names), new Set(['Animals/frog.zip', 'Animals/door_open.wav', 'Animals/door close.wav', 'Animals/door_lock.wav', 'Credits.txt']));
+  });
+  fs.rmSync(file('My list/Animals/door_lock.wav'));
+  await engine.startZip();
+  assert.deepEqual([engine.run.done, engine.run.failed], [1, 1], 'a file that is gone is reported');
+});
+
+test('a list can name the file it means', async () => {
+  store.add([work('door-set', 'Doors (Door_Lock.wav)', 'Someone (uploaded by TesterD)')]);
+  assert.equal((await run()).done, 1);
+  assert.deepEqual(fs.readdirSync(file('My list/Animals')), ['door_lock.wav']);
+  assert.equal(store.items[0].author, 'Someone (uploaded by TesterD)', 'the list knows more than the page');
+});
+
+test('a lost file does not cost the others', async () => {
+  sites.lostFiles.add('door_open.wav');
+  store.add([work('door-set'), work('unknown'), work('empty'), work('frog-calls')]);
+  assert.equal((await run()).done, 1);
+  assert.deepEqual(store.items.map((i) => i.problem), [Problem.GONE, Problem.GONE, Problem.LAYOUT, Problem.NONE]);
+  assert.equal(store.get('OPENGAMEART:door-set').files.length, 2);
+  assert.match(fs.readFileSync(file('My list/Credits.txt'), 'utf8'), /door_lock\.wav/, 'files that have arrived get their credits');
+
+  sites.lostFiles.clear();
+  sites.requests = [];
+  assert.equal((await run()).done, 1);
+  assert.deepEqual(sites.requests.filter((r) => r.includes('/files/')), ['GET /sites/default/files/door_open.wav'], 'only what is missing');
+  assert.equal(store.get('OPENGAMEART:door-set').files.length, 3);
+});
+
+test('OpenGameArt gets its pauses', async () => {
+  const times = [];
+  const web = new SiteWeb((url, options) => {
+    times.push(performance.now());
+    return nodeSend(url, options);
+  });
+  engine = new Engine({
+    settings, store, log, direct: { OPENGAMEART: new OpenGameArt(web, sites.base) }, bank, storage: new Storage(folder, settings), temp: path.join(folder, 'data', 'parts'), timeFactor: 0.02,
+  });
+  store.add([work('frog-calls'), work('door-set')]);
+  assert.equal((await run()).done, 2);
+  assert.equal(times.length, 6);
+  for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 10 * 20 - 2, `request ${i}: ${times[i] - times[i - 1]}`);
+});
+
+test('a question for a person stops the site, not the rest', async () => {
+  sites.askForPerson = true;
+  store.add([work('frog-calls'), work('door-set'), fsItem('11')]);
+  const result = await run();
+  assert.deepEqual([result.done, result.failed], [1, 2]);
+  assert.ok(store.items.filter((i) => i.site === 'OPENGAMEART').every((i) => i.problem === Problem.CHECK));
 });
 
 test('the account is left as it was', async () => {
@@ -147,7 +226,7 @@ test('a name in a ZIP cannot lead out of the folder', async () => {
   sites.zipNames = () => 'aa/bb/cc/42-evil.wav';
   const zip = Buffer.from((await sites.zip('42')).toString('latin1').replaceAll('aa/bb/cc/', '../../../'), 'latin1');
   assert.equal((await takeFile(zip)).done, 1);
-  assert.equal(store.get('BIGSOUNDBANK:42').savedPath, file('My list/Wood/42-evil.wav'));
+  assert.equal(store.get('BIGSOUNDBANK:42').files[0].path, file('My list/Wood/42-evil.wav'));
 });
 
 test('a missing sound does not stop the rest', async () => {
@@ -201,8 +280,8 @@ test('two sounds with the same file name do not overwrite each other', async () 
   store.add([bankItem('0042'), { ...bankItem('0043'), title: 'Something else' }]);
   await run();
   assert.equal((await takeFile(await sites.zip('42,43'))).done, 2);
-  assert.equal(new Set(store.items.map((i) => i.savedPath)).size, 2);
-  assert.deepEqual(fs.readFileSync(store.get('BIGSOUNDBANK:43').savedPath), sites.audio('43'));
+  assert.equal(new Set(store.items.map((i) => i.files[0].path)).size, 2);
+  assert.deepEqual(fs.readFileSync(store.get('BIGSOUNDBANK:43').files[0].path), sites.audio('43'));
 });
 
 test('a ZIP of everything, and reading a ZIP the user got elsewhere', async () => {

@@ -10,7 +10,8 @@ import { Engine, Outcome } from './engine.js';
 import { Freesound } from './freesound.js';
 import { parseList } from './listParser.js';
 import { ListStore } from './listStore.js';
-import { SITES, SITE_IDS, Status, keyOf, waitsForPage } from './models.js';
+import { ACCOUNT_IDS, SITES, SITE_IDS, Status, keyOf, waitsForPage } from './models.js';
+import { OpenGameArt } from './openGameArt.js';
 import { BANK_FORMATS, LOG_MINUTES, PAUSE_RANGE, Settings } from './settings.js';
 import { BankPage, SitePage } from './sitePage.js';
 import { SiteWeb } from './siteWeb.js';
@@ -55,7 +56,8 @@ class App {
     const freesound = new Freesound(web('FREESOUND'), homeOf('FREESOUND'));
     const bank = new BigSoundBank(web('BIGSOUNDBANK'), homeOf('BIGSOUNDBANK'));
     this.accounts = new Accounts({ FREESOUND: freesound, BIGSOUNDBANK: bank }, this.log);
-    this.engine = new Engine({ settings: this.settings, store: this.store, log: this.log, freesound, bank, storage: this.storage, temp: this.temp });
+    const direct = { FREESOUND: freesound, OPENGAMEART: new OpenGameArt(web('OPENGAMEART'), homeOf('OPENGAMEART')) };
+    this.engine = new Engine({ settings: this.settings, store: this.store, log: this.log, direct, bank, storage: this.storage, temp: this.temp });
 
     this.settings.on('change', () => this.#push('settings'));
     this.store.on('change', () => this.#push('items'));
@@ -195,7 +197,7 @@ class App {
   /** Asks for a missing sign-in first instead of letting dozens of sounds fail. */
   async #prepareStart() {
     const todo = this.store.items.filter((i) => i.selected && i.status !== Status.DONE);
-    for (const site of SITE_IDS) {
+    for (const site of ACCOUNT_IDS) {
       const count = todo.filter((i) => i.site === site).length;
       if (!count) continue;
       const known = this.accounts.value[site];
@@ -272,7 +274,7 @@ class App {
     const page = new SitePage(this.window, this.sessions[site], homeOf(site), SITES[site].loginPath);
     this.#show(page, site, 'login');
     page.on('page', async (url) => {
-      if (!url.startsWith(`${homeOf(site)}/`)) return;
+      if (!SITES[site].needsAccount || !url.startsWith(`${homeOf(site)}/`)) return;
       // BigSoundBank shows its form far down on the page.
       page.contents.executeJavaScript('document.getElementById("form-connexion")?.scrollIntoView({ block: "center" })').catch(() => {});
       const account = await this.accounts.check(site);
@@ -305,7 +307,7 @@ class App {
       setTimeout(() => this.#load(this.#waiting.splice(0)), 0);
       return {
         name: NAME, version: VERSION, languages: LANGUAGES, formats: BANK_FORMATS, pauseRange: PAUSE_RANGE, logMinutes: LOG_MINUTES,
-        sites: SITE_IDS.map((id) => ({ id, label: SITES[id].label })),
+        sites: SITE_IDS.map((id) => ({ id, label: SITES[id].label, needsAccount: SITES[id].needsAccount })),
         ...Object.assign({}, ...['settings', 'items', 'run', 'accounts', 'page'].map((p) => this.#part(p))),
       };
     },
@@ -333,15 +335,15 @@ class App {
     },
     openFolder: async () => {
       // The folder of the first list if there is one yet, otherwise the nearest one that exists.
-      const saved = this.store.items.find((i) => i.status === Status.DONE);
-      let folder = saved ? path.join(this.storage.root, path.relative(this.storage.root, saved.savedPath).split(path.sep)[0]) : this.storage.root;
+      const saved = this.store.items.find((i) => i.files.length);
+      let folder = saved ? path.join(this.storage.root, path.relative(this.storage.root, saved.files[0].path).split(path.sep)[0]) : this.storage.root;
       while (!fs.existsSync(folder) && path.dirname(folder) !== folder) folder = path.dirname(folder);
       await shell.openPath(folder);
     },
 
     signIn: (site) => this.#signIn(site),
     signOut: async (site) => {
-      if (!SITES[site]) return;
+      if (!ACCOUNT_IDS.includes(site)) return;
       await forget(this.sessions[site]);
       this.log.add('log_signed_out', SITES[site].label);
       await this.accounts.check(site);
@@ -354,7 +356,7 @@ class App {
     closePage: () => {
       const page = this.page;
       this.#closePage();
-      if (page?.purpose === 'login') this.accounts.check(page.site);
+      if (page?.purpose === 'login' && SITES[page.site].needsAccount) this.accounts.check(page.site);
     },
 
     setting: (change) => {

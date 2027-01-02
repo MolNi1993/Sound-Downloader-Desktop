@@ -5,15 +5,15 @@
 <h1 align="center">Sound Downloader Desktop</h1>
 
 <p align="center">
-  <b>从 Freesound 和 BigSoundBank 下载列表中的全部声音，并分类放入文件夹</b><br>
+  <b>从 Freesound、BigSoundBank 和 OpenGameArt 下载列表中的全部声音，并分类放入文件夹</b><br>
   Windows · Linux · macOS · 使用你自己的账户 · 11 种语言
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="许可证：Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Windows、Linux 和 macOS" src="https://img.shields.io/badge/Windows%2010%2B%20%7C%20Linux%20%7C%20macOS%2013%2B-0b5563">
-  <a href="../../releases/latest"><img alt="版本 1.0" src="https://img.shields.io/badge/Version-1.0-success"></a>
-  <img alt="联网：仅 Freesound 和 BigSoundBank" src="https://img.shields.io/badge/Internet-Freesound%20and%20BigSoundBank%20only-lightgrey">
+  <a href="../../releases/latest"><img alt="版本 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
+  <img alt="联网：仅 Freesound、BigSoundBank 和 OpenGameArt" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
 <p align="center">
@@ -50,14 +50,14 @@
 
 | 系统 | 文件 | 首次启动 |
 |---|---|---|
-| Windows | `Sound-Downloader-Desktop-v1.0-Windows-x64-Setup.exe` | 运行安装程序。本程序没有付费证书签名，Windows 可能显示“Windows 已保护你的电脑”：请选择 **更多信息 > 仍要运行**。 |
-| Linux | `Sound-Downloader-Desktop-v1.0-Linux-x86_64.AppImage` | 适用于所有发行版：为文件加上执行权限（`chmod +x <文件>`）后启动。 |
-| macOS, Apple 芯片（M1 或更新） | `Sound-Downloader-Desktop-v1.0-macOS-arm64.tar.xz` | 双击解压文件，或在终端中运行 `tar -xf <文件>`，然后将应用移到“应用程序”。它未经 Apple 公证，因此 macOS 会阻止首次启动：打开 **系统设置 > 隐私与安全性**，选择 **仍要打开**。 |
-| macOS, Intel 处理器 | `Sound-Downloader-Desktop-v1.0-macOS-x64.tar.xz` | ↑ |
+| Windows | `Sound-Downloader-Desktop-v2.0-Windows-x64-Setup.exe` | 运行安装程序。本程序没有付费证书签名，Windows 可能显示“Windows 已保护你的电脑”：请选择 **更多信息 > 仍要运行**。 |
+| Linux | `Sound-Downloader-Desktop-v2.0-Linux-x86_64.AppImage` | 适用于所有发行版：为文件加上执行权限（`chmod +x <文件>`）后启动。 |
+| macOS, Apple 芯片（M1 或更新） | `Sound-Downloader-Desktop-v2.0-macOS-arm64.tar.xz` | 双击解压文件，或在终端中运行 `tar -xf <文件>`，然后将应用移到“应用程序”。它未经 Apple 公证，因此 macOS 会阻止首次启动：打开 **系统设置 > 隐私与安全性**，选择 **仍要打开**。 |
+| macOS, Intel 处理器 | `Sound-Downloader-Desktop-v2.0-macOS-x64.tar.xz` | ↑ |
 
 ## 使用方法
 
-1. 登录 Freesound 和 BigSoundBank。登录在应用内的网站页面上完成。
+1. 登录 Freesound 和 BigSoundBank。登录在应用内的网站页面上完成。OpenGameArt 不需要账户。
 2. 选择 **打开列表**，或把文件拖入窗口。也可以打开多个列表。
 3. 取消勾选不需要的声音，然后选择 **下载**。
 4. BigSoundBank 还有一步要由你完成：应用把声音加入收藏并打开你的账户页面，你在那里点击 **Download**。应用接收 ZIP 文件、整理声音，并移除自己添加的红心。超过约 1 GB 时，请分批选择声音。
@@ -74,14 +74,16 @@
 <ul>
   <li><a href="https://freesound.org/people/NAME/sounds/12345/">Small bell</a> <small>two strokes · NAME · 1.2 MB · CC BY 4.0</small></li>
   <li><a href="https://bigsoundbank.com/s0042.html">Church bell</a></li>
+  <li><a href="https://opengameart.org/content/NAME">Frogs (frogs.zip)</a></li>
 </ul>
 ```
 
-## 如何对待这两个网站
+## 如何对待这些网站
 
 - **Freesound：** 通过网站自己的下载按钮逐个下载，每次至少间隔两秒。如果网站要求等待，应用会按其要求的时间等待。
 - **BigSoundBank** 请程序不要逐个获取音频文件，而是提供“Download favorites”（[ai.txt](https://bigsoundbank.com/ai.txt)）。应用正是使用这种方式，并由真人开始下载。该网站由一个人制作，依靠[捐款](https://bigsoundbank.com/donation.html)维持。
-- 每个声音适用其自身的许可。本项目与这两个网站均无关联。
+- **OpenGameArt：** 应用打开作品页面并下载其中列出的文件。如果列表中的链接文字写明了某个文件，例如“Frogs (frogs.zip)”，则只下载该文件。ZIP 文件保持原样。两次请求之间至少间隔十秒，这是该网站在其 [robots.txt](https://opengameart.org/robots.txt) 中的要求。
+- 每个声音适用其自身的许可。本项目与这些网站均无关联。
 
 ## 隐私
 
@@ -95,7 +97,7 @@
 npm install
 npm start              # 从源代码启动
 npm test               # 各部分的测试
-npm run test:app       # 用两个网站的副本测试整个应用
+npm run test:app       # 用各网站的副本测试整个应用
 npm run build:windows  # 在 dist/ 中生成文件
 npm run build:linux
 npm run build:mac

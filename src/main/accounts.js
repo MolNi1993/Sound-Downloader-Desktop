@@ -1,8 +1,8 @@
 import { EventEmitter } from 'node:events';
-import { SITES, SITE_IDS, SiteError } from './models.js';
+import { ACCOUNT_IDS, SITES, SiteError } from './models.js';
 
 /**
- * Knows whether the user is signed in to the two sites. Signing in itself happens on the site's own page.
+ * Knows whether the user is signed in to the sites that need it. Signing in itself happens on the site's own page.
  * States: unknown, checking, signedOut, signedIn (with a name if the site shows one), failed (with a problem).
  */
 export class Accounts extends EventEmitter {
@@ -11,11 +11,11 @@ export class Accounts extends EventEmitter {
     super();
     this.sources = sources;
     this.log = log;
-    this.value = Object.fromEntries(SITE_IDS.map((id) => [id, { state: 'unknown' }]));
+    this.value = Object.fromEntries(ACCOUNT_IDS.map((id) => [id, { state: 'unknown' }]));
   }
 
   refresh() {
-    return Promise.all(SITE_IDS.map((id) => this.check(id)));
+    return Promise.all(ACCOUNT_IDS.map((id) => this.check(id)));
   }
 
   async check(id) {

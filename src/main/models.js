@@ -1,10 +1,13 @@
-/** The two sites, the sounds of a list and everything that can go wrong with them. */
+/** The sites, the sounds of a list and everything that can go wrong with them. */
 
+/** "minPauseSeconds" is what the site itself asks for between two requests (robots.txt), if anything. */
 export const SITES = {
-  FREESOUND: { id: 'FREESOUND', label: 'Freesound', home: 'https://freesound.org', loginPath: '/home/login/' },
-  BIGSOUNDBANK: { id: 'BIGSOUNDBANK', label: 'BigSoundBank', home: 'https://bigsoundbank.com', loginPath: '/account/' },
+  FREESOUND: { id: 'FREESOUND', label: 'Freesound', home: 'https://freesound.org', loginPath: '/home/login/', needsAccount: true, minPauseSeconds: 0 },
+  BIGSOUNDBANK: { id: 'BIGSOUNDBANK', label: 'BigSoundBank', home: 'https://bigsoundbank.com', loginPath: '/account/', needsAccount: true, minPauseSeconds: 0 },
+  OPENGAMEART: { id: 'OPENGAMEART', label: 'OpenGameArt', home: 'https://opengameart.org', loginPath: '/', needsAccount: false, minPauseSeconds: 10 },
 };
 export const SITE_IDS = Object.keys(SITES);
+export const ACCOUNT_IDS = SITE_IDS.filter((id) => SITES[id].needsAccount);
 
 export const Status = { WAITING: 'WAITING', RUNNING: 'RUNNING', DONE: 'DONE', FAILED: 'FAILED' };
 
@@ -34,7 +37,7 @@ export const Problem = {
 
 const SOUND = {
   site: '',
-  /** Number of the sound without leading zeros. */
+  /** Number of the sound without leading zeros; on OpenGameArt the last part of the address. */
   id: '',
   url: '',
   title: '',
@@ -44,13 +47,17 @@ const SOUND = {
   author: '',
   license: '',
   licenseUrl: '',
+  /** How the author wants to be named, in the words of the page. */
+  attribution: '',
   sizeBytes: 0,
   selected: true,
   status: Status.WAITING,
   problem: Problem.NONE,
-  savedPath: '',
-  savedName: '',
-  savedBytes: 0,
+  /**
+   * The saved file, or several if the page of the sound offers more: { path, name, bytes, source }, where
+   * "source" is the address of the file. After a stop, those that have arrived so far.
+   */
+  files: [],
   /** BigSoundBank only: number of the sound if it is a favorite now, as the site writes it. */
   heart: '',
   /** Whether the app has set that heart and may remove it again. */
@@ -74,6 +81,9 @@ export function soundItemsFromJson(text) {
     // A run that was cut off leaves "running" behind; those sounds are simply still to do.
     if (!Status[item.status] || item.status === Status.RUNNING) item.status = Status.WAITING;
     if (!Problem[item.problem]) item.problem = Problem.NONE;
+    // Version 1.0 knew a single file.
+    const files = Array.isArray(o.files) ? o.files : o.savedPath ? [{ path: o.savedPath, name: o.savedName, bytes: o.savedBytes }] : [];
+    item.files = files.filter((f) => typeof f?.path === 'string').map((f) => ({ path: f.path, name: String(f.name ?? ''), bytes: Number(f.bytes) || 0, source: String(f.source ?? '') }));
     return item;
   });
 }

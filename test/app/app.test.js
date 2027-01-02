@@ -5,7 +5,7 @@ import { afterEach, beforeEach, test } from 'node:test';
 import { FakeSites } from '../fakeSites.js';
 import { launch, sleep, until } from './launch.js';
 
-/** The whole program with its built-in browser, against copies of both sites on this computer. */
+/** The whole program with its built-in browser, against copies of the sites on this computer. */
 let sites, app;
 const list = `<!DOCTYPE html><meta charset="utf-8"><h1>Night garden</h1>
   <h2>Bells</h2><ul>
@@ -101,6 +101,29 @@ test('signing in, downloading from both sites and packing', async () => {
   await window.click('Pack as ZIP');
   await window.waitText('The ZIP file is ready');
   assert.equal(read('Night garden/Night garden.zip').subarray(0, 2).toString(), 'PK');
+});
+
+test('OpenGameArt without an account, and a question for a person', async () => {
+  sites.realSignIn = true;
+  app = await launch({ sites });
+  const { window } = app;
+  const file = path.join(app.folder, 'works.html');
+  fs.writeFileSync(file, '<!DOCTYPE html><h1>Pond</h1><h2>Animals</h2><a href="https://opengameart.org/content/frog-calls">Frogs (frog.zip)</a>');
+  await window.drop(app.native(file));
+  await window.waitText('Pond');
+  sites.askForPerson = true;
+  await window.click('Download (1)');
+  await window.waitText('The site wants a confirmation in the browser');
+  await window.click('Open website');
+  await window.waitText('Confirm what the website asks for');
+  await window.click('Done');
+  sites.askForPerson = false;
+  await window.click('Download (1)');
+  await window.waitText('Everything downloaded', 60_000);
+  assert.deepEqual(read('Pond/Animals/frog.zip'), sites.audio('frog.zip'));
+  await window.click('Settings');
+  await window.waitText('OpenGameArt needs no account.');
+  assert.equal((await window.text()).match(/Sign in$/gm).length, 2, 'only two sites have accounts');
 });
 
 test('a page that starts the download by itself, and a broken connection', async () => {

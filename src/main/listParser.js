@@ -8,6 +8,7 @@ import { Html, ancestor, attr, decodeText, descendants, textOf } from './html.js
  */
 const FREESOUND = /https?:\/\/(?:www\.)?freesound\.org\/(?:people\/([^/\s"'<>]+)\/sounds|s)\/(\d+)/i;
 const BANK = /https?:\/\/(?:www\.)?bigsoundbank\.com\/(?:[^/\s"'<>]*-)?s(\d+)\.html/i;
+const OPEN_GAME_ART = /https?:\/\/(?:www\.)?opengameart\.org\/(content|node)\/([\w%.~-]+)/i;
 const SIZE = /^([\d.,]+)\s*([KMG]?)B$/i;
 const ANY_URL = /https?:\/\/[^\s"'<>)\]]+/g;
 
@@ -101,6 +102,16 @@ function itemFor(address, text, list, category) {
     if (!id) return null;
     return soundItem({
       site: 'BIGSOUNDBANK', id, url: `${SITES.BIGSOUNDBANK.home}/s${bank[1]}.html`, title: text || `BigSoundBank ${bank[1]}`, list, category,
+    });
+  }
+  const work = OPEN_GAME_ART.exec(address);
+  // In running text, a full stop after the address does not belong to it.
+  const name = work?.[2].replace(/\.+$/, '');
+  if (name) {
+    const kind = work[1].toLowerCase();
+    return soundItem({
+      site: 'OPENGAMEART', id: kind === 'node' ? `node-${name}` : name.toLowerCase(), url: `${SITES.OPENGAMEART.home}/${kind}/${name}`,
+      title: text || name.replaceAll('-', ' '), list, category,
     });
   }
   return null;

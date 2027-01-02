@@ -3,7 +3,7 @@ import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { pipeline } from 'node:stream/promises';
 import { matchFiles } from './bigSoundBank.js';
-import { Problem, SITES, SiteError, Status, Stopped, keyOf, throwIfStopped, waitsForPage } from './models.js';
+import { Problem, SITES, SITE_IDS, SiteError, Status, Stopped, keyOf, throwIfStopped, waitsForPage } from './models.js';
 import { cleanFolder, cleanName } from './names.js';
 import { ProgressMeter } from './progressMeter.js';
 import { freeSpace } from './storage.js';
@@ -14,6 +14,8 @@ const CREDITS = 'Credits.txt';
 const SPARE_BYTES = 50_000_000;
 const MAX_WAIT_SECONDS = 600;
 const WEEK_MS = 7 * 24 * 3600_000;
+/** Problems of a single file of a page; anything else concerns the whole site or the computer. */
+const ONLY_THIS_FILE = new Set([Problem.GONE, Problem.REFUSED, Problem.LAYOUT, Problem.SERVER]);
 
 /** Phases of a run; each has a text ("phase_" and the name in lower case). */
 export const Phase = {
@@ -53,10 +55,13 @@ export class Engine extends EventEmitter {
   #abort = new AbortController();
   #meter = null;
 
-  /** @param options "timeFactor" lets tests run without real waiting */
-  constructor({ settings, store, log, freesound, bank, storage, temp, clock = Date.now, timeFactor = 1 }) {
+  /**
+   * @param options "direct" holds the sites that hand out their sounds one after another, each with
+   * open(item) and download(file, …); "timeFactor" lets tests run without real waiting
+   */
+  constructor({ settings, store, log, direct, bank, storage, temp, clock = Date.now, timeFactor = 1 }) {
     super();
-    Object.assign(this, { settings, store, log, freesound, bank, storage, temp, clock, timeFactor });
+    Object.assign(this, { settings, store, log, direct, bank, storage, temp, clock, timeFactor });
   }
 
   start() {
@@ -145,18 +150,17 @@ export class Engine extends EventEmitter {
   async #downloadAll() {
     const todo = this.store.items.filter((i) => i.selected && i.status !== Status.DONE);
     this.store.updateAll((i) => i.selected && i.status === Status.FAILED && { status: Status.WAITING, problem: Problem.NONE });
-    const single = todo.filter((i) => i.site === SITES.FREESOUND.id);
-    const bankItems = todo.filter((i) => i.site === SITES.BIGSOUNDBANK.id);
+    const bySite = Object.fromEntries(SITE_IDS.map((id) => [id, todo.filter((i) => i.site === id)]));
     await this.#prepareTemp();
 
     this.#meter = new ProgressMeter(todo.map((i) => ({ key: keyOf(i), weight: i.sizeBytes })), this.clock);
     this.#set({ total: todo.length });
-    this.log.add('log_run_start', single.length, bankItems.length, this.storage.root);
+    this.log.add('log_run_start', ...SITE_IDS.map((id) => bySite[id].length), this.storage.root);
     await this.#checkSpace(todo);
 
     try {
-      await this.#siteRun(single, () => this.#runFreesound(single));
-      await this.#siteRun(bankItems, () => this.#markForBank(bankItems));
+      for (const [id, access] of Object.entries(this.direct)) await this.#siteRun(bySite[id], () => this.#runDirect(SITES[id], access, bySite[id]));
+      await this.#siteRun(bySite.BIGSOUNDBANK, () => this.#markForBank(bySite.BIGSOUNDBANK));
     } finally {
       // Also after a stop: whatever has been saved gets its credits.
       await this.#writeCredits();
@@ -199,40 +203,81 @@ export class Engine extends EventEmitter {
     }
   }
 
-  async #runFreesound(items) {
+  async #runDirect(site, access, items) {
     let refusedInARow = 0;
     for (const [index, item] of items.entries()) {
       const key = keyOf(item);
-      if (index > 0) {
-        this.#phase(Phase.PAUSE);
-        await this.#pause(this.settings.value.pauseSeconds * 1000);
-      }
+      if (index > 0) await this.#pauseFor(site);
       this.#phase(Phase.OPEN, item.title);
       this.store.update(key, { status: Status.RUNNING, problem: Problem.NONE });
       this.log.add('log_item', index + 1, items.length, item.title, item.url);
       try {
-        const page = await this.#retrying(() => this.freesound.open(item, this.#signal));
-        this.#phase(Phase.DOWNLOAD);
-        const part = path.join(this.temp, `freesound-${item.id}`);
-        const result = await this.#retrying(() => this.freesound.download(page, item, part, {
-          signal: this.#signal,
-          onProgress: (done, total) => this.#meter.transfer(key, done, total || page.sizeBytes),
-        }));
-        const saved = await this.storage.save(this.#foldersOf(item), this.#freeName(item, result.fileName || page.fileName), part);
-        this.log.add('log_saved', saved.name, saved.bytes);
+        const page = await this.#retrying(site, () => access.open(item, this.#signal));
         this.store.update(key, {
-          status: Status.DONE, savedPath: saved.path, savedName: saved.name, savedBytes: saved.bytes,
-          author: page.author || item.author, license: page.license || item.license, licenseUrl: page.licenseUrl || item.licenseUrl,
+          // A list may say more about the author than the page, for example who made the recording.
+          author: item.author.includes(page.author) ? item.author : page.author,
+          license: page.license || item.license, licenseUrl: page.licenseUrl || item.licenseUrl, attribution: page.attribution,
         });
+        await this.#loadFiles(site, access, item, page.files);
+        this.store.update(key, { status: Status.DONE });
         this.#set({ done: this.run.done + 1 });
         refusedInARow = 0;
       } catch (e) {
         if (!(e instanceof SiteError)) throw e;
-        this.#handle(item, e, ++refusedInARow);
+        // A sound that no longer exists says nothing about the site.
+        if (e.problem !== Problem.GONE) refusedInARow++;
+        this.#handle(item, e, refusedInARow);
       }
       this.#meter.finish(key);
       this.#tick();
     }
+  }
+
+  /** Loads the files of a sound page, without those that an earlier run has already saved. */
+  async #loadFiles(site, access, item, files) {
+    const key = keyOf(item);
+    const there = new Map();
+    for (const f of item.files) if (f.source && (await fs.promises.stat(f.path).catch(() => null))?.isFile()) there.set(f.source, f);
+    this.store.update(key, { files: [...there.values()] });
+    let before = 0;
+    let first = true;
+    let missing = null;
+    for (const [n, file] of files.entries()) {
+      const old = there.get(file.url);
+      if (old) {
+        before += old.bytes;
+        continue;
+      }
+      if (!first || site.minPauseSeconds) await this.#pauseFor(site);
+      first = false;
+      this.#phase(Phase.DOWNLOAD, files.length > 1 ? `${item.title} (${n + 1}/${files.length})` : item.title);
+      const part = path.join(this.temp, cleanName(`${site.id.toLowerCase()}-${item.id}`, { length: 80 }) + (n ? `-${n}` : ''));
+      const rest = files.slice(n + 1).reduce((sum, f) => sum + f.sizeBytes, 0);
+      try {
+        const result = await this.#retrying(site, () => access.download(file, item, part, {
+          signal: this.#signal,
+          onProgress: (done, total) => {
+            const size = total || file.sizeBytes;
+            this.#meter.transfer(key, before + done, size ? before + size + rest : 0);
+          },
+        }));
+        const saved = await this.storage.save(this.#foldersOf(item), this.#freeName(item, result.fileName || file.name), part);
+        this.log.add('log_saved', saved.name, saved.bytes);
+        this.store.update(key, { files: [...this.store.get(key).files, { ...saved, source: file.url }] });
+        before += saved.bytes;
+      } catch (e) {
+        // One dead link must not cost the other files of the page.
+        if (!(e instanceof SiteError) || files.length === 1 || !ONLY_THIS_FILE.has(e.problem)) throw e;
+        this.log.add('log_item_failed', file.name, e, e.detail);
+        missing ??= e;
+      }
+    }
+    if (missing) throw missing;
+  }
+
+  async #pauseFor(site) {
+    this.#phase(Phase.PAUSE);
+    await this.#pause(Math.max(this.settings.value.pauseSeconds, site.minPauseSeconds) * 1000);
   }
 
   /** Decides what a failure means for the run: only this sound, the whole site, or everything. */
@@ -272,7 +317,7 @@ export class Engine extends EventEmitter {
         this.#phase(Phase.HEARTS, item.title);
         this.store.update(keyOf(item), { status: Status.RUNNING, problem: Problem.NONE });
         try {
-          const heart = await this.#retrying(() => this.bank.heart(item, this.#signal));
+          const heart = await this.#retrying(SITES.BIGSOUNDBANK, () => this.bank.heart(item, this.#signal));
           if (!heart.active) {
             // Known before the request, so that a stop in the middle of it does not leave a forgotten heart.
             this.store.update(keyOf(item), { heartByApp: true });
@@ -380,7 +425,7 @@ export class Engine extends EventEmitter {
   #complete(item, saved) {
     this.log.add('log_saved', saved.name, saved.bytes);
     this.store.update(keyOf(item), {
-      status: Status.DONE, problem: Problem.NONE, savedPath: saved.path, savedName: saved.name, savedBytes: saved.bytes,
+      status: Status.DONE, problem: Problem.NONE, files: [{ ...saved, source: '' }],
     });
     this.#set({ done: this.run.done + 1 });
   }
@@ -413,9 +458,8 @@ export class Engine extends EventEmitter {
   /** Two different sounds must never overwrite each other. */
   #freeName(item, wanted) {
     const name = cleanName(wanted, { fallback: `${SITES[item.site].label}-${item.id}` });
-    const target = this.storage.pathOf(this.#foldersOf(item), name).toLowerCase();
-    const taken = this.store.items.some((i) => keyOf(i) !== keyOf(item) && i.status === Status.DONE && i.savedPath.toLowerCase() === target);
-    return taken ? `${item.id}_${name}` : name;
+    const taken = new Set(this.store.items.flatMap((i) => i.files.map((f) => f.path.toLowerCase())));
+    return freeAmong(name, item, (wanted) => !taken.has(this.storage.pathOf(this.#foldersOf(item), wanted).toLowerCase()));
   }
 
   #creditsText(items) {
@@ -424,8 +468,9 @@ export class Engine extends EventEmitter {
       const author = item.author && ` – ${item.author}`;
       const license = [item.license, item.licenseUrl].filter(Boolean).join(' – ');
       return [
-        item.savedName, `  “${item.title}”${author} (${SITES[item.site].label})`,
-        ...(license ? [`  ${text(code, 'credits_license')} ${license}`] : []), `  ${item.url}`,
+        ...item.files.map((f) => f.name), `  “${item.title}”${author} (${SITES[item.site].label})`,
+        ...(license ? [`  ${text(code, 'credits_license')} ${license}`] : []),
+        ...(item.attribution ? [`  ${item.attribution}`] : []), `  ${item.url}`,
       ].join('\r\n');
     });
     return `\uFEFF${[text(code, 'credits_title', items[0].list), ...blocks].join('\r\n\r\n')}\r\n`;
@@ -433,7 +478,7 @@ export class Engine extends EventEmitter {
 
   /** Author, license and source of every sound: CC BY requires naming them. */
   async #writeCredits() {
-    for (const [folder, items] of byFolder(this.store.items.filter((i) => i.status === Status.DONE))) {
+    for (const [folder, items] of byFolder(this.store.items.filter((i) => i.files.length))) {
       try {
         await this.storage.write([folder], CREDITS, (part) => fs.promises.writeFile(part, this.#creditsText(items)));
       } catch (e) {
@@ -444,9 +489,9 @@ export class Engine extends EventEmitter {
   }
 
   async #makeZip() {
-    const items = this.store.items.filter((i) => i.status === Status.DONE);
+    const items = this.store.items.filter((i) => i.files.length);
     if (!items.length) return;
-    this.#meter = new ProgressMeter(items.map((i) => ({ key: keyOf(i), weight: i.savedBytes })), this.clock);
+    this.#meter = new ProgressMeter(items.flatMap((i) => i.files.map((f) => ({ key: f.path, weight: f.bytes }))), this.clock);
     this.#set({ total: items.length });
     this.#phase(Phase.ZIP);
     this.log.add('log_zip_start', items.length);
@@ -456,21 +501,26 @@ export class Engine extends EventEmitter {
     for (const [folder, sounds] of lists) {
       const top = lists.size > 1 ? `${folder}/` : '';
       for (const item of sounds) {
-        const key = keyOf(item);
-        const stat = await fs.promises.stat(item.savedPath).catch(() => null);
-        if (!stat?.isFile()) {
+        const found = [];
+        for (const file of item.files) {
+          const stat = await fs.promises.stat(file.path).catch(() => null);
+          if (stat?.isFile()) {
+            found.push({ file, stat });
+            continue;
+          }
           // Moved or deleted by the user since the download.
-          this.log.add('log_zip_missing', item.savedName);
-          this.#meter.finish(key);
-          this.#set({ failed: this.run.failed + 1 });
-          continue;
+          this.log.add('log_zip_missing', file.name);
+          this.#meter.finish(file.path);
         }
+        const complete = found.length === item.files.length;
+        if (!complete) this.#set({ failed: this.run.failed + 1 });
         const folders = this.#foldersOf(item).slice(1).map((f) => `${cleanFolder(f)}/`).join('');
-        // The folder setting may have changed since the download, so two sounds can end up in one folder here.
-        const taken = names.has((top + folders + item.savedName).toLowerCase());
-        const name = top + folders + (taken ? `${item.id}_` : '') + item.savedName;
-        names.add(name.toLowerCase());
-        entries.push({ name, path: item.savedPath, key, title: item.savedName, size: stat.size, mtime: stat.mtime });
+        for (const [n, { file, stat }] of found.entries()) {
+          // The folder setting may have changed since the download, so two sounds can end up in one folder here.
+          const name = top + folders + freeAmong(file.name, item, (wanted) => !names.has((top + folders + wanted).toLowerCase()));
+          names.add(name.toLowerCase());
+          entries.push({ name, path: file.path, key: file.path, title: file.name, size: stat.size, mtime: stat.mtime, last: complete && n === found.length - 1 });
+        }
       }
       entries.push({ name: top + CREDITS, text: this.#creditsText(sounds) });
     }
@@ -482,7 +532,7 @@ export class Engine extends EventEmitter {
         onData: (entry, done) => this.#meter.transfer(entry.key, done, entry.size),
         onFile: (entry) => {
           this.#meter.finish(entry.key);
-          this.#set({ done: this.run.done + 1 });
+          if (entry.last) this.#set({ done: this.run.done + 1 });
         },
       }));
     this.log.add('log_saved', saved.name, saved.bytes);
@@ -508,15 +558,16 @@ export class Engine extends EventEmitter {
   }
 
   /** Repeats a step after a disturbance: short waits for the network, longer ones if the site asks for it. */
-  async #retrying(work) {
+  async #retrying(site, work) {
     const before = this.run.phase;
     for (let attempt = 1; ; attempt++) {
       try {
         return await work();
       } catch (e) {
         if (!(e instanceof SiteError)) throw e;
-        const seconds = waitFor(e, attempt);
-        if (seconds === null || seconds > MAX_WAIT_SECONDS) throw e;
+        const wanted = waitFor(e, attempt);
+        if (wanted === null || wanted > MAX_WAIT_SECONDS) throw e;
+        const seconds = Math.max(wanted, site.minPauseSeconds);
         this.log.add('log_retry', e, e.detail, seconds, attempt);
         for (let left = seconds; left > 0; left--) {
           this.#set({ phase: Phase.RETRY, waitSeconds: left });
@@ -530,6 +581,15 @@ export class Engine extends EventEmitter {
 
 /** Sounds by the folder of their list. */
 const byFolder = (items) => Map.groupBy(items, (i) => cleanFolder(i.list || 'Sounds'));
+
+/** A name that is not in use yet: as it is, with the number of the sound, or with a counter as well. */
+function freeAmong(name, item, isFree) {
+  const id = cleanName(item.id, { length: 40 });
+  for (let n = 1; ; n++) {
+    const wanted = n === 1 ? name : n === 2 ? `${id}_${name}` : `${id}_${n - 1}_${name}`;
+    if (isFree(wanted)) return wanted;
+  }
+}
 
 /** Seconds until the next attempt, or null if another one makes no sense. */
 function waitFor(e, attempt) {

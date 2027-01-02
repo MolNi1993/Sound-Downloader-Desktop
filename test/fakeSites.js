@@ -3,10 +3,16 @@ import { buffer as readAll } from 'node:stream/consumers';
 import { PassThrough } from 'node:stream';
 import yazl from 'yazl';
 
-/** Copies of both sites, reduced to the parts the app relies on. All names are invented. */
+/** Copies of the three sites, reduced to the parts the app relies on. All names are invented. */
 export class FakeSites {
   requests = [];
   rangeRequests = [];
+  /** Works on OpenGameArt and their files. */
+  works = { 'frog-calls': ['frog.zip'], 'door-set': ['door_open.wav', 'door close.wav', 'door_lock.wav'], empty: [] };
+  /** Files that OpenGameArt lists but no longer has. */
+  lostFiles = new Set();
+  /** With this on, OpenGameArt wants to see a person first. */
+  askForPerson = false;
   hearts = new Set(['7']); // a favorite the user already had
   freesoundIn = true;
   bankIn = true;
@@ -78,6 +84,15 @@ export class FakeSites {
         <a class="btn" href="${path}download/${sound[2]}__${sound[1]}__sound.wav">Download</a>`);
     }
     if (sound) return this.#audioAnswer(sound[2], q, r, redirect);
+    const work = /^\/(?:content|node)\/([^/]+)$/.exec(path)?.[1];
+    if (work) {
+      if (this.askForPerson) return html("<title>Making sure you're not a bot!</title><h1>One moment</h1>");
+      return this.works[work] ? html(this.#workPage(this.works[work])) : r.writeHead(404).end();
+    }
+    if (path.startsWith('/sites/default/files/')) {
+      const name = decodeURIComponent(path.split('/').pop());
+      return this.lostFiles.has(name) ? r.writeHead(404).end() : this.#audioAnswer(name, q, r, redirect, false);
+    }
     if (path === '/account/') {
       return html(this.bankIn ? this.#accountPage() : '<h1>Account</h1><form id="form-connexion" method="post" action="/account/"><input type="password"><input type="submit" id="go" value="Log in"></form>');
     }
@@ -88,8 +103,23 @@ export class FakeSites {
     return r.writeHead(500).end();
   }
 
-  async #audioAnswer(id, q, r, redirect) {
-    if (!this.freesoundIn && !q.url.startsWith('/files/')) return redirect('/home/login/?next=/');
+  /** The same structure as on the real site, with the preview that must not be taken for the file. */
+  #workPage(files) {
+    return `<div class="field field-name-title"><h2>A work</h2></div>
+      <div class="field field-name-author-submitter"><div class="field-label">Author:&nbsp;</div><div class="field-items"><div class="field-item even">
+      <span class='username'><a href="/users/tester-d">TesterD</a></span></div></div></div>
+      <div class="field field-name-field-art-preview"><a href="/sites/default/files/audio_preview/preview.mp3">preview</a></div>
+      <div class="field field-name-field-art-licenses"><div class='license-icon'><a href='http://creativecommons.org/publicdomain/zero/1.0/' target='_blank'>
+      <img src='/cc0.png' alt=''><div class='license-name'>CC0</div></a></div><div class='license-icon'><a href='http://creativecommons.org/licenses/by/3.0/'>
+      <div class='license-name'>CC-BY 3.0</div></a></div></div>
+      <div class="field field-name-field-art-attribution"><div class="field-label">Attribution</div><div class="field-items"><div class="field-item even">Please name "TesterD"</div></div></div>
+      <div class="field field-name-field-art-files"><div class="field-items">${files.map((name, i) => `<span class="file">
+        <a href="${i === 1 ? 'http://www.opengameart.org' : ''}/sites/default/files/${encodeURIComponent(name)}" type="audio/x-wav; length=${this.audioSize}" download="${name}">${name}</a> 200 Kb</span>`).join('')}</div></div>
+      <div class="comment"><a data-fid="9" href="/sites/default/files/from_a_comment.wav">from_a_comment.wav</a></div>`;
+  }
+
+  async #audioAnswer(id, q, r, redirect, account = true) {
+    if (account && !this.freesoundIn && !q.url.startsWith('/files/')) return redirect('/home/login/?next=/');
     if (this.redirectToFileServer && !q.url.startsWith('/files/')) return redirect(`${this.fileServer}/files/${id}`);
     if (this.busyOnce) {
       this.busyOnce = false;

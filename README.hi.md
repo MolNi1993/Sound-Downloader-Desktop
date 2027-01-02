@@ -5,15 +5,15 @@
 <h1 align="center">Sound Downloader Desktop</h1>
 
 <p align="center">
-  <b>Freesound और BigSoundBank से किसी सूची की सभी ध्वनियाँ डाउनलोड करके उन्हें फ़ोल्डरों में रखता है</b><br>
+  <b>Freesound, BigSoundBank और OpenGameArt से किसी सूची की सभी ध्वनियाँ डाउनलोड करके उन्हें फ़ोल्डरों में रखता है</b><br>
   Windows · Linux · macOS · आपके अपने खाते · 11 भाषाएँ
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="लाइसेंस: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Windows, Linux और macOS" src="https://img.shields.io/badge/Windows%2010%2B%20%7C%20Linux%20%7C%20macOS%2013%2B-0b5563">
-  <a href="../../releases/latest"><img alt="संस्करण 1.0" src="https://img.shields.io/badge/Version-1.0-success"></a>
-  <img alt="इंटरनेट: केवल Freesound और BigSoundBank" src="https://img.shields.io/badge/Internet-Freesound%20and%20BigSoundBank%20only-lightgrey">
+  <a href="../../releases/latest"><img alt="संस्करण 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
+  <img alt="इंटरनेट: केवल Freesound, BigSoundBank और OpenGameArt" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
 <p align="center">
@@ -50,14 +50,14 @@
 
 | सिस्टम | फ़ाइल | पहली बार खोलना |
 |---|---|---|
-| Windows | `Sound-Downloader-Desktop-v1.0-Windows-x64-Setup.exe` | इंस्टॉलर चलाएँ। प्रोग्राम पर सशुल्क प्रमाणपत्र का हस्ताक्षर नहीं है, इसलिए Windows “Windows protected your PC” दिखा सकता है: **More info > Run anyway** चुनें। |
-| Linux | `Sound-Downloader-Desktop-v1.0-Linux-x86_64.AppImage` | सभी डिस्ट्रिब्यूशन के लिए: फ़ाइल को चलाने की अनुमति दें (`chmod +x <फ़ाइल>`) और खोलें। |
-| macOS, Apple चिप (M1 या नया) | `Sound-Downloader-Desktop-v1.0-macOS-arm64.tar.xz` | फ़ाइल को डबल-क्लिक से या Terminal में `tar -xf <फ़ाइल>` से खोलें और ऐप को “Applications” में ले जाएँ। इसे Apple ने प्रमाणित नहीं किया है, इसलिए macOS पहली बार रोकता है: **System Settings > Privacy & Security** खोलें और **Open Anyway** चुनें। |
-| macOS, Intel प्रोसेसर | `Sound-Downloader-Desktop-v1.0-macOS-x64.tar.xz` | ↑ |
+| Windows | `Sound-Downloader-Desktop-v2.0-Windows-x64-Setup.exe` | इंस्टॉलर चलाएँ। प्रोग्राम पर सशुल्क प्रमाणपत्र का हस्ताक्षर नहीं है, इसलिए Windows “Windows protected your PC” दिखा सकता है: **More info > Run anyway** चुनें। |
+| Linux | `Sound-Downloader-Desktop-v2.0-Linux-x86_64.AppImage` | सभी डिस्ट्रिब्यूशन के लिए: फ़ाइल को चलाने की अनुमति दें (`chmod +x <फ़ाइल>`) और खोलें। |
+| macOS, Apple चिप (M1 या नया) | `Sound-Downloader-Desktop-v2.0-macOS-arm64.tar.xz` | फ़ाइल को डबल-क्लिक से या Terminal में `tar -xf <फ़ाइल>` से खोलें और ऐप को “Applications” में ले जाएँ। इसे Apple ने प्रमाणित नहीं किया है, इसलिए macOS पहली बार रोकता है: **System Settings > Privacy & Security** खोलें और **Open Anyway** चुनें। |
+| macOS, Intel प्रोसेसर | `Sound-Downloader-Desktop-v2.0-macOS-x64.tar.xz` | ↑ |
 
 ## इस्तेमाल का तरीका
 
-1. Freesound और BigSoundBank में साइन इन करें। यह ऐप के भीतर वेबसाइट के अपने पेज पर होता है।
+1. Freesound और BigSoundBank में साइन इन करें। यह ऐप के भीतर वेबसाइट के अपने पेज पर होता है। OpenGameArt के लिए खाता नहीं चाहिए।
 2. **सूची खोलें** चुनें या फ़ाइल को विंडो में खींचकर छोड़ें। कई सूचियाँ भी चलती हैं।
 3. जो नहीं चाहिए उसका निशान हटाएँ और **डाउनलोड करें** चुनें।
 4. BigSoundBank के लिए एक चरण आपका है: ऐप ध्वनियों को पसंदीदा में जोड़ता है और आपके खाते का पेज खोलता है; वहाँ आप **Download** पर क्लिक करते हैं। ऐप ZIP फ़ाइल लेता है, ध्वनियाँ जमाता है और अपने लगाए दिल हटा देता है। लगभग 1 GB से ज़्यादा होने पर ध्वनियाँ कई हिस्सों में चुनें।
@@ -74,6 +74,7 @@
 <ul>
   <li><a href="https://freesound.org/people/NAME/sounds/12345/">Small bell</a> <small>two strokes · NAME · 1.2 MB · CC BY 4.0</small></li>
   <li><a href="https://bigsoundbank.com/s0042.html">Church bell</a></li>
+  <li><a href="https://opengameart.org/content/NAME">Frogs (frogs.zip)</a></li>
 </ul>
 ```
 
@@ -81,7 +82,8 @@
 
 - **Freesound:** वेबसाइट के अपने डाउनलोड बटन से एक-एक ध्वनि, बीच में कम से कम दो सेकंड का विराम। वेबसाइट रुकने को कहे तो ऐप उतनी देर रुकता है।
 - **BigSoundBank** प्रोग्रामों से कहता है कि ऑडियो फ़ाइलें एक-एक करके न लें और इसकी जगह “Download favorites” देता है ([ai.txt](https://bigsoundbank.com/ai.txt))। ऐप ठीक यही तरीका अपनाता है और डाउनलोड कोई व्यक्ति शुरू करता है। यह वेबसाइट एक ही व्यक्ति का काम है और [दान](https://bigsoundbank.com/donation.html) से चलती है।
-- हर ध्वनि पर उसका अपना लाइसेंस लागू होता है। इस प्रोजेक्ट का दोनों वेबसाइटों से कोई संबंध नहीं है।
+- **OpenGameArt:** ऐप कृति का पेज खोलता है और वहाँ दी गई फ़ाइलें डाउनलोड करता है। अगर आपकी सूची के लिंक का पाठ उनमें से किसी एक का नाम बताता है, जैसे “Frogs (frogs.zip)”, तो केवल वही डाउनलोड होती है। ZIP फ़ाइलें वैसी ही रहती हैं। दो अनुरोधों के बीच कम से कम दस सेकंड का अंतर रहता है, जैसा साइट अपनी [robots.txt](https://opengameart.org/robots.txt) में चाहती है।
+- हर ध्वनि पर उसका अपना लाइसेंस लागू होता है। इस प्रोजेक्ट का इन वेबसाइटों से कोई संबंध नहीं है।
 
 ## निजता
 
@@ -95,7 +97,7 @@
 npm install
 npm start              # स्रोत कोड से चलाना
 npm test               # अलग-अलग हिस्सों की जाँच
-npm run test:app       # दोनों वेबसाइटों की नकल पर पूरे ऐप की जाँच
+npm run test:app       # वेबसाइटों की नकल पर पूरे ऐप की जाँच
 npm run build:windows  # dist/ में फ़ाइलें बनाना
 npm run build:linux
 npm run build:mac

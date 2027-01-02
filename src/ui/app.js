@@ -238,7 +238,7 @@ function infoCards() {
       items.some((i) => i.status === 'DONE') && h('div', { class: 'row' },
         button(t('open_folder'), () => call('openFolder'), 'small'), !run.zip && button(t('make_zip'), () => call('zip'), 'small outline'))));
   }
-  cards.push(h('section', { class: 'card' }, state.sites.map(({ id, label }) =>
+  cards.push(h('section', { class: 'card' }, state.sites.filter((s) => s.needsAccount).map(({ id, label }) =>
     h('div', { class: 'account' },
       h('div', null, h('h2', null, label), h('p', { class: accounts[id].state === 'signedIn' ? 'in fine' : 'quiet fine' }, accountText(accounts[id]))),
       accounts[id].state !== 'signedIn' && button(t('sign_in'), () => call('signIn', id), 'small', { disabled: run.running })))));
@@ -378,7 +378,7 @@ function settingsSections() {
 
   return [
     section(t('accounts'),
-      state.sites.map(({ id, label }) => {
+      state.sites.filter((s) => s.needsAccount).map(({ id, label }) => {
         const signedIn = accounts[id].state === 'signedIn';
         return h('div', { class: 'item' }, h('div', { class: 'line' },
           h('div', null, h('h2', null, label), h('p', { class: `fine ${signedIn ? 'in' : 'quiet'}` }, accountText(accounts[id]))),
@@ -487,7 +487,7 @@ function buildSite() {
   view.update = () => {
     title.textContent = state.page.host;
     busy.className = state.page.loading || state.page.packing ? 'busy' : '';
-    const text = login ? t(site === 'BIGSOUNDBANK' ? 'login_hint_bank' : 'login_hint_freesound') : t(state.page.packing ? 'phase_wait_zip' : 'bank_hint');
+    const text = login ? t({ FREESOUND: 'login_hint_freesound', BIGSOUNDBANK: 'login_hint_bank' }[site] ?? 'check_hint') : t(state.page.packing ? 'phase_wait_zip' : 'bank_hint');
     // The page covers everything below, so notices appear here.
     hint.textContent = view.notice ?? text;
     placeSite();

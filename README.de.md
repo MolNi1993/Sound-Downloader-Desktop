@@ -5,15 +5,15 @@
 <h1 align="center">Sound Downloader Desktop</h1>
 
 <p align="center">
-  <b>Lädt alle Klänge einer Liste von Freesound und BigSoundBank herunter und sortiert sie in Ordner</b><br>
+  <b>Lädt alle Klänge einer Liste von Freesound, BigSoundBank und OpenGameArt herunter und sortiert sie in Ordner</b><br>
   Windows · Linux · macOS · eigene Konten · 11 Sprachen
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Windows, Linux und macOS" src="https://img.shields.io/badge/Windows%2010%2B%20%7C%20Linux%20%7C%20macOS%2013%2B-0b5563">
-  <a href="../../releases/latest"><img alt="Version 1.0" src="https://img.shields.io/badge/Version-1.0-success"></a>
-  <img alt="Internet: nur Freesound und BigSoundBank" src="https://img.shields.io/badge/Internet-Freesound%20and%20BigSoundBank%20only-lightgrey">
+  <a href="../../releases/latest"><img alt="Version 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
+  <img alt="Internet: nur Freesound, BigSoundBank und OpenGameArt" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
 <p align="center">
@@ -50,14 +50,14 @@ Du hast eine Seite voller Links zu Klängen, etwa für ein Spiel, einen Film ode
 
 | System | Datei | Erster Start |
 |---|---|---|
-| Windows | `Sound-Downloader-Desktop-v1.0-Windows-x64-Setup.exe` | Installer ausführen. Das Programm ist nicht mit einem bezahlten Zertifikat signiert, daher zeigt Windows eventuell „Der Computer wurde durch Windows geschützt“: **Weitere Informationen > Trotzdem ausführen** wählen. |
-| Linux | `Sound-Downloader-Desktop-v1.0-Linux-x86_64.AppImage` | Für alle Distributionen: die Datei ausführbar machen (`chmod +x <Datei>`) und starten. |
-| macOS, Apple-Chip (M1 oder neuer) | `Sound-Downloader-Desktop-v1.0-macOS-arm64.tar.xz` | Datei per Doppelklick entpacken, oder im Terminal mit `tar -xf <Datei>`, und die App nach „Programme“ verschieben. Sie ist nicht von Apple beglaubigt, daher blockiert macOS den ersten Start: **Systemeinstellungen > Datenschutz & Sicherheit** öffnen und **Dennoch öffnen** wählen. |
-| macOS, Intel-Prozessor | `Sound-Downloader-Desktop-v1.0-macOS-x64.tar.xz` | ↑ |
+| Windows | `Sound-Downloader-Desktop-v2.0-Windows-x64-Setup.exe` | Installer ausführen. Das Programm ist nicht mit einem bezahlten Zertifikat signiert, daher zeigt Windows eventuell „Der Computer wurde durch Windows geschützt“: **Weitere Informationen > Trotzdem ausführen** wählen. |
+| Linux | `Sound-Downloader-Desktop-v2.0-Linux-x86_64.AppImage` | Für alle Distributionen: die Datei ausführbar machen (`chmod +x <Datei>`) und starten. |
+| macOS, Apple-Chip (M1 oder neuer) | `Sound-Downloader-Desktop-v2.0-macOS-arm64.tar.xz` | Datei per Doppelklick entpacken, oder im Terminal mit `tar -xf <Datei>`, und die App nach „Programme“ verschieben. Sie ist nicht von Apple beglaubigt, daher blockiert macOS den ersten Start: **Systemeinstellungen > Datenschutz & Sicherheit** öffnen und **Dennoch öffnen** wählen. |
+| macOS, Intel-Prozessor | `Sound-Downloader-Desktop-v2.0-macOS-x64.tar.xz` | ↑ |
 
 ## Bedienung
 
-1. Bei Freesound und BigSoundBank anmelden. Das geschieht auf der Seite der Website, innerhalb der App.
+1. Bei Freesound und BigSoundBank anmelden. Das geschieht auf der Seite der Website, innerhalb der App. OpenGameArt braucht kein Konto.
 2. **Liste öffnen** wählen oder die Datei ins Fenster ziehen. Mehrere Listen gehen auch.
 3. Abwählen, was du nicht brauchst, und **Herunterladen** wählen.
 4. Bei BigSoundBank bleibt dir ein Schritt: Die App markiert die Klänge als Favoriten und öffnet deine Kontoseite; dort klickst du auf **Download**. Die App übernimmt die ZIP-Datei, sortiert die Klänge ein und entfernt die Herzen, die sie gesetzt hat. Bei mehr als etwa 1 GB die Klänge in mehreren Portionen auswählen.
@@ -74,6 +74,7 @@ Jede Seite mit Links zu Klangseiten funktioniert. Kleiner Text neben einem Link 
 <ul>
   <li><a href="https://freesound.org/people/NAME/sounds/12345/">Small bell</a> <small>two strokes · NAME · 1.2 MB · CC BY 4.0</small></li>
   <li><a href="https://bigsoundbank.com/s0042.html">Church bell</a></li>
+  <li><a href="https://opengameart.org/content/NAME">Frogs (frogs.zip)</a></li>
 </ul>
 ```
 
@@ -81,7 +82,8 @@ Jede Seite mit Links zu Klangseiten funktioniert. Kleiner Text neben einem Link 
 
 - **Freesound:** ein Klang nach dem anderen über den Download-Knopf der Website, mit mindestens zwei Sekunden Pause. Bittet die Website um Geduld, wartet die App so lange wie angegeben.
 - **BigSoundBank** bittet Programme, die Audiodateien nicht einzeln abzurufen, und bietet dafür „Download favorites“ an ([ai.txt](https://bigsoundbank.com/ai.txt)). Genau diesen Weg nutzt die App, und ein Mensch startet den Download. Die Website ist das Werk einer einzelnen Person und lebt von [Spenden](https://bigsoundbank.com/donation.html).
-- Für jeden Klang gilt seine Lizenz. Dieses Projekt steht mit keiner der beiden Websites in Verbindung.
+- **OpenGameArt:** Die App öffnet die Seite des Werks und lädt die dort aufgeführten Dateien. Nennt der Linktext in deiner Liste eine davon, etwa „Frogs (frogs.zip)“, lädt sie nur diese. ZIP-Dateien bleiben, wie sie sind. Zwischen zwei Anfragen liegen mindestens zehn Sekunden, wie es die Website in ihrer [robots.txt](https://opengameart.org/robots.txt) verlangt.
+- Für jeden Klang gilt seine Lizenz. Dieses Projekt steht mit keiner dieser Websites in Verbindung.
 
 ## Datenschutz
 
@@ -95,7 +97,7 @@ Benötigt [Node.js](https://nodejs.org) ab Version 22.12.
 npm install
 npm start              # aus dem Quellcode starten
 npm test               # Tests der Einzelteile
-npm run test:app       # Tests der ganzen App gegen Nachbauten beider Websites
+npm run test:app       # Tests der ganzen App gegen Nachbauten der Websites
 npm run build:windows  # Dateien in dist/ bauen
 npm run build:linux
 npm run build:mac

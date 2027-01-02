@@ -35,18 +35,18 @@ export class Freesound {
     const downloadUrl = page.absolute(attr(button, 'href'));
     const license = page.first((e) => e.tagName === 'a' && attr(e, 'href').includes('creativecommons.org'));
     const size = page.first((e) => /^[\d.,]+\s*[KMG]?B$/.test(ownText(e)));
+    const name = plainName(pathOf(downloadUrl).split('/').pop()) || `freesound-${id}`;
     return {
-      downloadUrl,
-      fileName: plainName(pathOf(downloadUrl).split('/').pop()) || `freesound-${id}`,
-      sizeBytes: size ? parseSize(ownText(size)) : 0,
+      files: [{ url: downloadUrl, name, sizeBytes: size ? parseSize(ownText(size)) : 0 }],
       author: /\/people\/([^/]+)\//.exec(downloadUrl)?.[1] ?? '',
       license: textOf(license),
       licenseUrl: attr(license, 'href'),
+      attribution: '',
     };
   }
 
-  download(page, item, target, { signal, onProgress }) {
-    return this.web.download(page.downloadUrl, target, {
+  download(file, item, target, { signal, onProgress }) {
+    return this.web.download(file.url, target, {
       referer: this.#address(item),
       signal,
       onProgress,

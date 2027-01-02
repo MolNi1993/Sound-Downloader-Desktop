@@ -21,13 +21,16 @@ const html = `<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Seiten
   <li><a href="https://bigsoundbank.com/s0042.html">Church</a> <small>Kirche · Tester C · 609 KB · CC0</small></li>
   <li><a href="https://bigsoundbank.com/church-bell-2-s0043.html">Church 2</a></li>
   <li><a href="https://freesound.org/people/tester_a/sounds/1001/">Bell.wav again</a></li>
-  <li><a href="https://example.org/other">Other</a></li></ul></html>`;
+  <li><a href="https://example.org/other">Other</a></li></ul>
+  <h2>3. OpenGameArt</h2><ul><li><label><input type="checkbox"><span><a href="https://opengameart.org/content/frog-calls">Frog calls (frog.zip)</a><small>Frösche am Teich · Tester D · 115 KB · CC0</small></span></label></li></ul></html>`;
 
 function checkList(list) {
   assert.equal(list.title, 'Klänge für den Test');
-  assert.deepEqual(list.items.map((i) => i.id), ['1001', '1002', '1003', '42', '43']);
+  assert.deepEqual(list.items.map((i) => i.id), ['1001', '1002', '1003', '42', '43', 'frog-calls']);
   assert.equal(list.ignored, 1);
-  const [bell, small, rain, church] = list.items;
+  const [bell, small, rain, church, , frogs] = list.items;
+  assert.deepEqual([frogs.site, frogs.url, frogs.title], ['OPENGAMEART', 'https://opengameart.org/content/frog-calls', 'Frog calls (frog.zip)']);
+  assert.deepEqual([frogs.note, frogs.author, frogs.sizeBytes, frogs.license], ['Frösche am Teich', 'Tester D', 115_000, 'CC0']);
   assert.equal(bell.title, 'Bell.wav');
   assert.equal(bell.category, 'Glocke');
   assert.equal(bell.note, 'große Glocke, zwei Schläge');
@@ -62,6 +65,22 @@ test('reads plain text', () => {
   assert.deepEqual(list.items.map((i) => i.id), ['77', '500']);
   assert.ok(list.items.every((i) => i.category === 'Water'));
   assert.equal(list.ignored, 1);
+});
+
+test('reads addresses of OpenGameArt', () => {
+  const list = parseList(Buffer.from('See http://www.opengameart.org/content/Frog-Calls_2?page=1#comments and https://opengameart.org/node/1234.\nhttps://opengameart.org/content/frog-calls_2\nhttps://opengameart.org/forum/general\nhttps://opengameart.org/sites/default/files/frog.zip'), 'list.txt');
+  assert.deepEqual(list.items.map((i) => i.url), ['https://opengameart.org/content/Frog-Calls_2', 'https://opengameart.org/node/1234']);
+  assert.deepEqual(list.items.map((i) => i.id), ['frog-calls_2', 'node-1234']);
+  assert.equal(list.ignored, 2);
+});
+
+test('lists of version 1.0 can still be read', () => {
+  const [bell, wood] = soundItemsFromJson(`[{"site":"FREESOUND","id":"11","url":"u","title":"Bell","status":"DONE","savedPath":"/x/bell.wav","savedName":"bell.wav","savedBytes":1234},
+    {"site":"BIGSOUNDBANK","id":"42","url":"u","savedPath":"","savedName":"","savedBytes":0}]`);
+  assert.deepEqual(bell.files, [{ path: '/x/bell.wav', name: 'bell.wav', bytes: 1234, source: '' }]);
+  assert.equal(bell.status, 'DONE');
+  assert.deepEqual(wood.files, []);
+  assert.deepEqual(soundItemsFromJson(JSON.stringify([bell, wood])), [bell, wood]);
 });
 
 test('reads sizes', () => {
