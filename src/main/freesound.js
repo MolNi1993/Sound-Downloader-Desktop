@@ -1,4 +1,5 @@
 import { Problem, SITES, SiteError } from './models.js';
+import { pageSummary } from './answers.js';
 import { Html, attr, ownText, pathOf, plainName, textOf } from './html.js';
 import { parseSize } from './listParser.js';
 
@@ -31,7 +32,11 @@ export class Freesound {
   static parse(body, pageUrl, id) {
     const page = new Html(body, pageUrl);
     const button = page.first((e) => e.tagName === 'a' && attr(e, 'href').includes(`/sounds/${id}/download/`));
-    if (!button) throw new SiteError(Problem.LAYOUT, 'no download link');
+    if (!button) {
+      // Once the daily limit is reached, the button only opens a window that says so.
+      const limit = page.first((e) => attr(e, 'data-modal-content-url').includes('download-limit'));
+      throw new SiteError(limit ? Problem.LIMIT : Problem.LAYOUT, `no download link: ${pageSummary(pageUrl, body)}`);
+    }
     const downloadUrl = page.absolute(attr(button, 'href'));
     const license = page.first((e) => e.tagName === 'a' && attr(e, 'href').includes('creativecommons.org'));
     const size = page.first((e) => /^[\d.,]+\s*[KMG]?B$/.test(ownText(e)));
@@ -45,16 +50,22 @@ export class Freesound {
     };
   }
 
-  download(file, item, target, { signal, onProgress }) {
-    return this.web.download(file.url, target, {
-      referer: this.#address(item),
-      signal,
-      onProgress,
-      onPage: (answer) => {
-        // Without a session Freesound answers with its sign-in page.
-        const path = pathOf(answer.url);
-        throw new SiteError(path.includes('/login') ? Problem.LOGIN : Problem.LAYOUT, path);
-      },
-    });
+  async download(file, item, target, { signal, onProgress }) {
+    try {
+      return await this.web.download(file.url, target, {
+        referer: this.#address(item),
+        signal,
+        onProgress,
+        onPage: (answer) => {
+          // Without a session Freesound answers with its sign-in page.
+          const path = pathOf(answer.url);
+          throw new SiteError(path.includes('/login') ? Problem.LOGIN : Problem.LAYOUT, path);
+        },
+      });
+    } catch (e) {
+      // The daily limit has the same status code as a short overload. Only the sound page tells them apart.
+      if (e.problem === Problem.BUSY && e.retryAfterSeconds === null) await this.open(item, signal);
+      throw e;
+    }
   }
 }

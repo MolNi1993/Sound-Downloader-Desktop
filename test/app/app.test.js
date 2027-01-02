@@ -126,6 +126,23 @@ test('OpenGameArt without an account, and a question for a person', async () => 
   assert.equal((await window.text()).match(/Sign in$/gm).length, 2, 'only two sites have accounts');
 });
 
+test('the daily limit of Freesound', async () => {
+  app = await launch({ sites });
+  const { window } = app;
+  const file = path.join(app.folder, 'limit.html');
+  fs.writeFileSync(file, `<!DOCTYPE html><h1>Bells</h1>${['11', '12', '13'].map((id) => `<a href="https://freesound.org/people/user${id}/sounds/${id}/">Bell ${id}</a>`).join('')}`);
+  sites.freesoundLeft = 1;
+  await window.drop(app.native(file));
+  await window.waitText('Bell 13');
+  await window.waitText('Signed in as tester');
+  await window.click('Download (3)');
+  await window.waitText('still open: 2. Freesound allows no more downloads today. Start again after', 40_000);
+  assert.match(await window.text(), /Its daily limit starts anew every day at \d/);
+  sites.freesoundLeft = null;
+  await window.click('Download (2)');
+  await window.waitText('Everything downloaded', 40_000);
+});
+
 test('a page that starts the download by itself, and a broken connection', async () => {
   sites.startsAfter = 1;
   sites.dropAfter = 70_000;

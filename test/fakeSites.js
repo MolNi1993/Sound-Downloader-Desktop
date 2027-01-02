@@ -27,6 +27,8 @@ export class FakeSites {
   packingMs = 0;
   redirectToFileServer = false;
   busyOnce = false;
+  /** Downloads that Freesound still allows today; null: no limit. */
+  freesoundLeft = null;
   zipNames = (id) => `${id}-sound.wav`;
   lastFiles = '';
   lastFormat = '';
@@ -79,6 +81,11 @@ export class FakeSites {
     if (path === '/people/tester/') return html('<h1>tester</h1>');
     if (path === '/home/login/') return html('<h1>Log in</h1><form id="loginForm" method="post" action="/home/login/"><input name="username"><input type="submit" id="go" value="Log in"></form>');
     if (sound?.[2] === '404') return r.writeHead(404).end();
+    if (sound && !sound[3] && this.freesoundLeft === 0) {
+      // As in templates/sounds/sound.html of github.com/MTG/freesound.
+      return html(`<title>Freesound - Sound</title><h1>Sound</h1><p>12.5 KB</p><a title="license" href="http://creativecommons.org/licenses/by/4.0/">Attribution 4.0</a>
+        <a class="btn-primary opacity-050" href="javascript:void(0);" data-toggle="modal-default" data-modal-content-url="/download-limit-modal/?ajax=1">Download sound</a>`);
+    }
     if (sound && !sound[3]) {
       return html(`<p>12.5 KB</p><a title="license" href="http://creativecommons.org/licenses/by/4.0/">Attribution 4.0</a>
         <a class="btn" href="${path}download/${sound[2]}__${sound[1]}__sound.wav">Download</a>`);
@@ -120,6 +127,10 @@ export class FakeSites {
 
   async #audioAnswer(id, q, r, redirect, account = true) {
     if (account && !this.freesoundIn && !q.url.startsWith('/files/')) return redirect('/home/login/?next=/');
+    if (this.freesoundLeft !== null && q.url.startsWith('/people/')) {
+      if (this.freesoundLeft === 0) return r.writeHead(429, { 'Content-Type': 'text/html' }).end('<title>Download limit reached</title><p>Come back tomorrow.</p>');
+      this.freesoundLeft--;
+    }
     if (this.redirectToFileServer && !q.url.startsWith('/files/')) return redirect(`${this.fileServer}/files/${id}`);
     if (this.busyOnce) {
       this.busyOnce = false;

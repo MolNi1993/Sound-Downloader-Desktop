@@ -28,6 +28,8 @@ export const Outcome = { NONE: 'NONE', FINISHED: 'FINISHED', STOPPED: 'STOPPED',
 const IDLE_RUN = {
   running: false, phase: Phase.IDLE, percent: 0, elapsedMs: 0, remainingMs: null, title: '', done: 0, failed: 0, total: 0, waitSeconds: 0,
   outcome: Outcome.NONE,
+  /** A site allows no more downloads today. */
+  limited: false,
   /** Path of a ZIP file that has just been made. */
   zip: null,
 };
@@ -116,6 +118,7 @@ export class Engine extends EventEmitter {
   async #guarded(work) {
     const ticker = setInterval(() => this.#tick(), 1000);
     let outcome = Outcome.FINISHED;
+    this.log.working = true;
     try {
       await work(this.#signal);
     } catch (e) {
@@ -132,6 +135,7 @@ export class Engine extends EventEmitter {
     this.#tick();
     this.#meter = null;
     this.log.add('log_run_end', { outcome }, this.run.done, this.run.failed);
+    this.log.working = false;
     this.#set({ running: false, phase: Phase.IDLE, outcome, waitSeconds: 0, title: '' });
     this.emit('end');
   }
@@ -197,6 +201,7 @@ export class Engine extends EventEmitter {
     } catch (e) {
       if (!(e instanceof SiteDown)) throw e;
       this.log.add('log_site_down', SITES[items[0].site].label, e);
+      if (e.problem === Problem.LIMIT) this.#set({ limited: true });
       const keys = new Set(items.map(keyOf));
       const open = this.store.items.filter((i) => keys.has(keyOf(i)) && (i.status === Status.WAITING || i.status === Status.RUNNING));
       for (const item of open) this.#fail(item, e.problem);
@@ -287,6 +292,7 @@ export class Engine extends EventEmitter {
       case Problem.LOGIN:
       case Problem.CHECK:
       case Problem.BUSY:
+      case Problem.LIMIT:
         throw new SiteDown(e.problem);
       case Problem.NETWORK:
         throw new RunOver(Outcome.NETWORK);

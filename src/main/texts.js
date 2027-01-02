@@ -34,11 +34,20 @@ export function text(code, key, ...args) {
 
 export const problemKey = (problem) => `problem_${problem.toLowerCase()}`;
 
+export const problemText = (code, problem) => text(code, problemKey(problem), newDay(code));
+
+/** When Freesound starts to count anew: at midnight UTC, here in the time of the computer. */
+export function newDay(code, now = Date.now()) {
+  const day = 24 * 3600_000;
+  return new Intl.DateTimeFormat(code, { timeStyle: 'short' }).format((Math.floor(now / day) + 1) * day);
+}
+
 /** What to say about the end of a run. */
 export function outcomeText(code, run) {
   switch (run.outcome) {
     case 'FINISHED':
-      return run.failed === 0 ? text(code, 'outcome_finished', run.done) : text(code, 'outcome_partly', run.done, run.failed);
+      if (run.failed === 0) return text(code, 'outcome_finished', run.done);
+      return run.limited ? text(code, 'outcome_limit', run.done, run.failed, newDay(code)) : text(code, 'outcome_partly', run.done, run.failed);
     case 'STOPPED':
       return text(code, 'outcome_stopped');
     case 'NETWORK':

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Windows, Linux and macOS" src="https://img.shields.io/badge/Windows%2010%2B%20%7C%20Linux%20%7C%20macOS%2013%2B-0b5563">
-  <a href="../../releases/latest"><img alt="Version 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
   <img alt="Internet: Freesound, BigSoundBank and OpenGameArt only" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
@@ -50,10 +50,10 @@ You have a page full of links to sounds, for a game, a film or an audio play, an
 
 | System | File | First start |
 |---|---|---|
-| Windows | `Sound-Downloader-Desktop-v2.0-Windows-x64-Setup.exe` | Run the installer. The program is not signed with a paid certificate, so Windows may show “Windows protected your PC”: choose **More info > Run anyway**. |
-| Linux | `Sound-Downloader-Desktop-v2.0-Linux-x86_64.AppImage` | For all distributions: allow the file to be executed (`chmod +x <file>`) and start it. |
-| macOS, Apple silicon (M1 or later) | `Sound-Downloader-Desktop-v2.0-macOS-arm64.tar.xz` | Unpack the file with a double-click, or with `tar -xf <file>` in the Terminal, and move the app to “Applications”. It is not notarized by Apple, so macOS blocks the first start: open **System Settings > Privacy & Security** and choose **Open Anyway**. |
-| macOS, Intel processor | `Sound-Downloader-Desktop-v2.0-macOS-x64.tar.xz` | ↑ |
+| Windows | `Sound-Downloader-Desktop-v3.0-Windows-x64-Setup.exe` | Run the installer. The program is not signed with a paid certificate, so Windows may show “Windows protected your PC”: choose **More info > Run anyway**. |
+| Linux | `Sound-Downloader-Desktop-v3.0-Linux-x86_64.AppImage` | For all distributions: allow the file to be executed (`chmod +x <file>`) and start it. |
+| macOS, Apple silicon (M1 or later) | `Sound-Downloader-Desktop-v3.0-macOS-arm64.tar.xz` | Unpack the file with a double-click, or with `tar -xf <file>` in the Terminal, and move the app to “Applications”. It is not notarized by Apple, so macOS blocks the first start: open **System Settings > Privacy & Security** and choose **Open Anyway**. |
+| macOS, Intel processor | `Sound-Downloader-Desktop-v3.0-macOS-x64.tar.xz` | ↑ |
 
 ## How to use it
 
@@ -80,7 +80,7 @@ Any page with links to sound pages works. A small text next to a link (note · a
 
 ## How it treats the websites
 
-- **Freesound:** one sound at a time by way of the site’s own download button, with a pause of at least two seconds. If the site asks for patience, the app waits as long as it says.
+- **Freesound:** one sound at a time by way of the site’s own download button, with a pause of at least two seconds. If the site asks for patience, the app waits as long as it says. Freesound allows an account a limited number of downloads per day (200 according to its [source code](https://github.com/MTG/freesound)). When the limit is reached, the app stops there, says when Freesound starts to count anew (midnight UTC) and loads the rest with the next start.
 - **BigSoundBank** asks programs not to fetch its audio files one by one and offers “Download favorites” instead ([ai.txt](https://bigsoundbank.com/ai.txt)). The app uses exactly this way, and a person starts the download. The site is the work of one person and lives on [donations](https://bigsoundbank.com/donation.html).
 - **OpenGameArt:** the app opens the page of the work and downloads the files listed there. If the link text in your list names one of the files, as in “Frogs (frogs.zip)”, only that one is loaded. ZIP files stay as they are. At least ten seconds pass between two requests, as the site asks in its [robots.txt](https://opengameart.org/robots.txt).
 - The license of each sound applies. This project is not connected to any of these websites.

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Lizenz: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Windows, Linux und macOS" src="https://img.shields.io/badge/Windows%2010%2B%20%7C%20Linux%20%7C%20macOS%2013%2B-0b5563">
-  <a href="../../releases/latest"><img alt="Version 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
   <img alt="Internet: nur Freesound, BigSoundBank und OpenGameArt" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
@@ -50,10 +50,10 @@ Du hast eine Seite voller Links zu Klängen, etwa für ein Spiel, einen Film ode
 
 | System | Datei | Erster Start |
 |---|---|---|
-| Windows | `Sound-Downloader-Desktop-v2.0-Windows-x64-Setup.exe` | Installer ausführen. Das Programm ist nicht mit einem bezahlten Zertifikat signiert, daher zeigt Windows eventuell „Der Computer wurde durch Windows geschützt“: **Weitere Informationen > Trotzdem ausführen** wählen. |
-| Linux | `Sound-Downloader-Desktop-v2.0-Linux-x86_64.AppImage` | Für alle Distributionen: die Datei ausführbar machen (`chmod +x <Datei>`) und starten. |
-| macOS, Apple-Chip (M1 oder neuer) | `Sound-Downloader-Desktop-v2.0-macOS-arm64.tar.xz` | Datei per Doppelklick entpacken, oder im Terminal mit `tar -xf <Datei>`, und die App nach „Programme“ verschieben. Sie ist nicht von Apple beglaubigt, daher blockiert macOS den ersten Start: **Systemeinstellungen > Datenschutz & Sicherheit** öffnen und **Dennoch öffnen** wählen. |
-| macOS, Intel-Prozessor | `Sound-Downloader-Desktop-v2.0-macOS-x64.tar.xz` | ↑ |
+| Windows | `Sound-Downloader-Desktop-v3.0-Windows-x64-Setup.exe` | Installer ausführen. Das Programm ist nicht mit einem bezahlten Zertifikat signiert, daher zeigt Windows eventuell „Der Computer wurde durch Windows geschützt“: **Weitere Informationen > Trotzdem ausführen** wählen. |
+| Linux | `Sound-Downloader-Desktop-v3.0-Linux-x86_64.AppImage` | Für alle Distributionen: die Datei ausführbar machen (`chmod +x <Datei>`) und starten. |
+| macOS, Apple-Chip (M1 oder neuer) | `Sound-Downloader-Desktop-v3.0-macOS-arm64.tar.xz` | Datei per Doppelklick entpacken, oder im Terminal mit `tar -xf <Datei>`, und die App nach „Programme“ verschieben. Sie ist nicht von Apple beglaubigt, daher blockiert macOS den ersten Start: **Systemeinstellungen > Datenschutz & Sicherheit** öffnen und **Dennoch öffnen** wählen. |
+| macOS, Intel-Prozessor | `Sound-Downloader-Desktop-v3.0-macOS-x64.tar.xz` | ↑ |
 
 ## Bedienung
 
@@ -80,7 +80,7 @@ Jede Seite mit Links zu Klangseiten funktioniert. Kleiner Text neben einem Link 
 
 ## Umgang mit den Websites
 
-- **Freesound:** ein Klang nach dem anderen über den Download-Knopf der Website, mit mindestens zwei Sekunden Pause. Bittet die Website um Geduld, wartet die App so lange wie angegeben.
+- **Freesound:** ein Klang nach dem anderen über den Download-Knopf der Website, mit mindestens zwei Sekunden Pause. Bittet die Website um Geduld, wartet die App so lange wie angegeben. Freesound erlaubt jedem Konto nur eine begrenzte Zahl an Downloads pro Tag (laut [Quellcode](https://github.com/MTG/freesound) 200). Ist die Grenze erreicht, hört die App dort auf, nennt die Uhrzeit, ab der Freesound neu zählt (Mitternacht UTC), und lädt den Rest beim nächsten Start.
 - **BigSoundBank** bittet Programme, die Audiodateien nicht einzeln abzurufen, und bietet dafür „Download favorites“ an ([ai.txt](https://bigsoundbank.com/ai.txt)). Genau diesen Weg nutzt die App, und ein Mensch startet den Download. Die Website ist das Werk einer einzelnen Person und lebt von [Spenden](https://bigsoundbank.com/donation.html).
 - **OpenGameArt:** Die App öffnet die Seite des Werks und lädt die dort aufgeführten Dateien. Nennt der Linktext in deiner Liste eine davon, etwa „Frogs (frogs.zip)“, lädt sie nur diese. ZIP-Dateien bleiben, wie sie sind. Zwischen zwei Anfragen liegen mindestens zehn Sekunden, wie es die Website in ihrer [robots.txt](https://opengameart.org/robots.txt) verlangt.
 - Für jeden Klang gilt seine Lizenz. Dieses Projekt steht mit keiner dieser Websites in Verbindung.

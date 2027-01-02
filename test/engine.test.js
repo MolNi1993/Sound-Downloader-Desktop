@@ -10,6 +10,7 @@ import { Engine, Outcome } from '../src/main/engine.js';
 import { Freesound } from '../src/main/freesound.js';
 import { ListStore } from '../src/main/listStore.js';
 import { OpenGameArt } from '../src/main/openGameArt.js';
+import { outcomeText } from '../src/main/texts.js';
 import { Problem, Status, keyOf, soundItem, waitsForPage } from '../src/main/models.js';
 import { Settings } from '../src/main/settings.js';
 import { SiteWeb } from '../src/main/siteWeb.js';
@@ -267,6 +268,47 @@ test('waits when the site asks for it', async () => {
   sites.busyOnce = true;
   store.add([fsItem('11')]);
   assert.equal((await run()).done, 1);
+});
+
+test('the daily limit ends the site until the next day', async () => {
+  sites.freesoundLeft = 2;
+  store.add([fsItem('11'), fsItem('12'), fsItem('13'), fsItem('14'), fsItem('15'), work('frog-calls')]);
+  const result = await run();
+  assert.deepEqual([result.outcome, result.done, result.failed, result.limited], [Outcome.FINISHED, 3, 3, true], 'the other site goes on');
+  assert.deepEqual(store.items.map((i) => i.problem), ['NONE', 'NONE', 'LIMIT', 'LIMIT', 'LIMIT', 'NONE']);
+  assert.ok(!sites.requests.some((r) => /sounds\/1[45]\//.test(r)), 'one look is enough');
+  assert.match(outcomeText('de', result), /^Fertig: 3, noch offen: 3\. .* nach \d\d:\d\d erneut/);
+  assert.match(fs.readFileSync(log.pathOf(log.files()[0].name), 'utf8'), /no download link: .*\n/);
+
+  sites.freesoundLeft = null;
+  const next = await run();
+  assert.deepEqual([next.done, next.limited], [3, false]);
+});
+
+test('the daily limit between the page and the download', async () => {
+  const open = freesound.open.bind(freesound);
+  freesound.open = async (...args) => {
+    const page = await open(...args);
+    sites.freesoundLeft = 0; // another device has used up the last download
+    return page;
+  };
+  store.add([fsItem('11'), fsItem('12')]);
+  const result = await run();
+  assert.deepEqual([result.failed, result.limited], [2, true]);
+  assert.equal(sites.requests.filter((r) => r.includes('/download/')).length, 1, 'no repeated attempts');
+});
+
+test('the log stays on until the run is over', async () => {
+  const now = log.clock();
+  const open = freesound.open.bind(freesound);
+  freesound.open = (...args) => {
+    log.clock = () => now + 48 * 3600_000;
+    return open(...args);
+  };
+  store.add([fsItem('11'), fsItem('404')]);
+  await run();
+  assert.match(fs.readFileSync(log.pathOf(log.files()[0].name), 'utf8'), /\[GONE\]/);
+  assert.ok(!log.active, 'off again after the run');
 });
 
 test('only selected sounds are loaded', async () => {

@@ -93,7 +93,9 @@ function sizeText(bytes) {
 /** Joins details with dots. In right-to-left languages each part keeps its own direction. */
 const details = (...parts) => parts.filter(Boolean).map((p) => (state.rtl ? `\u2068${p}\u2069` : p)).join(' · ');
 const siteLabel = (id) => state.sites.find((s) => s.id === id).label;
-const problemText = (problem) => t(`problem_${problem.toLowerCase()}`);
+/** When Freesound starts to count anew: at midnight UTC, here in the time of the computer. */
+const newDay = () => new Intl.DateTimeFormat(locale(), { timeStyle: 'short' }).format((Math.floor(Date.now() / 86_400_000) + 1) * 86_400_000);
+const problemText = (problem) => t(`problem_${problem.toLowerCase()}`, newDay());
 const sum = (items, value) => items.reduce((total, i) => total + value(i), 0);
 
 // ---- The waveform ------------------------------------------------------------------------------

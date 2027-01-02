@@ -24,6 +24,8 @@ export const Problem = {
   CHECK: 'CHECK',
   /** Too many requests. */
   BUSY: 'BUSY',
+  /** The site allows no more downloads today. */
+  LIMIT: 'LIMIT',
   NETWORK: 'NETWORK',
   SERVER: 'SERVER',
   /** The built-in browser does not work. */

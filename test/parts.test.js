@@ -10,7 +10,7 @@ import { soundItemsFromJson } from '../src/main/models.js';
 import { cleanFolder, cleanName } from '../src/main/names.js';
 import { ProgressMeter } from '../src/main/progressMeter.js';
 import { Settings } from '../src/main/settings.js';
-import { LANGUAGES, text, textsOf } from '../src/main/texts.js';
+import { LANGUAGES, text, textsOf, newDay } from '../src/main/texts.js';
 
 const html = `<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Seitentitel</title><h1>Klänge für den Test</h1>
   <h2>1. Freesound</h2><h3>Glocke</h3><ul>
@@ -155,6 +155,17 @@ test('every language has every text with the same placeholders', () => {
     }
   }
   assert.equal(text('en', 'files_of', 2, 5), '2 of 5');
+});
+
+test('the new day of Freesound begins at midnight UTC', () => {
+  const before = process.env.TZ;
+  const now = Date.UTC(2027, 0, 2, 12, 44);
+  process.env.TZ = 'Europe/Berlin';
+  assert.equal(newDay('de', now), '01:00');
+  process.env.TZ = 'America/New_York';
+  assert.equal(newDay('de', now), '19:00');
+  if (before === undefined) delete process.env.TZ;
+  else process.env.TZ = before;
 });
 
 test('settings ignore nonsense; the log follows its times', () => {

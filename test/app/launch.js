@@ -93,7 +93,8 @@ class Page {
   /** Drops a file into the window. */
   async drop(file) {
     const data = { items: [], files: [file], dragOperationsMask: 1 };
-    await until('visible window', () => this.eval('document.visibilityState === "visible" && innerWidth > 100'));
+    // The window takes files as soon as it has drawn its buttons.
+    await until('visible window', () => this.eval('document.visibilityState === "visible" && innerWidth > 100 && document.querySelector("button") !== null'));
     // One drawn frame, so that the browser knows what is under the mouse.
     await this.eval('new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)))');
     for (const type of ['dragEnter', 'dragOver', 'drop']) await this.send('Input.dispatchDragEvent', { type, x: 300, y: 300, data });

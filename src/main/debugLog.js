@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { LANGUAGES, outcomeText, problemKey, text } from './texts.js';
+import { LANGUAGES, outcomeText, problemText, text } from './texts.js';
 
 const FIRST_PERIOD_MS = 24 * 60 * 60 * 1000;
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -22,13 +22,16 @@ const fileStamp = (ms) => {
  * Debug log: one text file per use of the app. It never receives passwords, cookies or tokens.
  *
  * Active for 24 hours after the first start, later for the set number of minutes after each start,
- * permanently if the user wants that, or at once when switched on by hand.
+ * permanently if the user wants that, or at once when switched on by hand. A download that is running is
+ * always logged to its end, because the reasons for a failure would be missing otherwise.
  */
 export class DebugLog {
   #sessionStart;
   #file = null;
   /** Switched on by hand, until the app is closed or the switch is turned off. */
   manual = false;
+  /** Set while the app works through a list. */
+  working = false;
 
   /** @param {{name: string, version: string, system: string}} about what the head of a file says */
   constructor(folder, settings, about, clock = Date.now) {
@@ -48,7 +51,7 @@ export class DebugLog {
   get active() {
     const now = this.clock();
     const s = this.settings;
-    return this.manual || s.value.logPermanent || now - s.firstStart < FIRST_PERIOD_MS || now - this.#sessionStart < s.value.logMinutes * 60_000;
+    return this.manual || this.working || s.value.logPermanent || now - s.firstStart < FIRST_PERIOD_MS || now - this.#sessionStart < s.value.logMinutes * 60_000;
   }
 
   /** End of the current automatic period, or null if the log is on without a limit or already off. */
@@ -66,7 +69,7 @@ export class DebugLog {
   #line(key, args) {
     const code = this.#language;
     const words = args.map((arg) => {
-      if (arg?.problem) return `${text(code, problemKey(arg.problem))} [${arg.problem}]`;
+      if (arg?.problem) return `${problemText(code, arg.problem)} [${arg.problem}]`;
       if (arg?.outcome) return arg.outcome === 'FINISHED' ? `${text(code, 'done')}.` : outcomeText(code, arg);
       if (arg?.account) return text(code, arg.account === 'signedIn' ? 'account_signed_in' : 'account_signed_out');
       if (arg?.language) return LANGUAGES.find((l) => l.code === arg.language)?.name ?? arg.language;

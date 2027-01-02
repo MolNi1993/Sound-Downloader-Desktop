@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="लाइसेंस: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Windows, Linux और macOS" src="https://img.shields.io/badge/Windows%2010%2B%20%7C%20Linux%20%7C%20macOS%2013%2B-0b5563">
-  <a href="../../releases/latest"><img alt="संस्करण 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
+  <a href="../../releases/latest"><img alt="संस्करण 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
   <img alt="इंटरनेट: केवल Freesound, BigSoundBank और OpenGameArt" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
@@ -50,10 +50,10 @@
 
 | सिस्टम | फ़ाइल | पहली बार खोलना |
 |---|---|---|
-| Windows | `Sound-Downloader-Desktop-v2.0-Windows-x64-Setup.exe` | इंस्टॉलर चलाएँ। प्रोग्राम पर सशुल्क प्रमाणपत्र का हस्ताक्षर नहीं है, इसलिए Windows “Windows protected your PC” दिखा सकता है: **More info > Run anyway** चुनें। |
-| Linux | `Sound-Downloader-Desktop-v2.0-Linux-x86_64.AppImage` | सभी डिस्ट्रिब्यूशन के लिए: फ़ाइल को चलाने की अनुमति दें (`chmod +x <फ़ाइल>`) और खोलें। |
-| macOS, Apple चिप (M1 या नया) | `Sound-Downloader-Desktop-v2.0-macOS-arm64.tar.xz` | फ़ाइल को डबल-क्लिक से या Terminal में `tar -xf <फ़ाइल>` से खोलें और ऐप को “Applications” में ले जाएँ। इसे Apple ने प्रमाणित नहीं किया है, इसलिए macOS पहली बार रोकता है: **System Settings > Privacy & Security** खोलें और **Open Anyway** चुनें। |
-| macOS, Intel प्रोसेसर | `Sound-Downloader-Desktop-v2.0-macOS-x64.tar.xz` | ↑ |
+| Windows | `Sound-Downloader-Desktop-v3.0-Windows-x64-Setup.exe` | इंस्टॉलर चलाएँ। प्रोग्राम पर सशुल्क प्रमाणपत्र का हस्ताक्षर नहीं है, इसलिए Windows “Windows protected your PC” दिखा सकता है: **More info > Run anyway** चुनें। |
+| Linux | `Sound-Downloader-Desktop-v3.0-Linux-x86_64.AppImage` | सभी डिस्ट्रिब्यूशन के लिए: फ़ाइल को चलाने की अनुमति दें (`chmod +x <फ़ाइल>`) और खोलें। |
+| macOS, Apple चिप (M1 या नया) | `Sound-Downloader-Desktop-v3.0-macOS-arm64.tar.xz` | फ़ाइल को डबल-क्लिक से या Terminal में `tar -xf <फ़ाइल>` से खोलें और ऐप को “Applications” में ले जाएँ। इसे Apple ने प्रमाणित नहीं किया है, इसलिए macOS पहली बार रोकता है: **System Settings > Privacy & Security** खोलें और **Open Anyway** चुनें। |
+| macOS, Intel प्रोसेसर | `Sound-Downloader-Desktop-v3.0-macOS-x64.tar.xz` | ↑ |
 
 ## इस्तेमाल का तरीका
 
@@ -80,7 +80,7 @@
 
 ## वेबसाइटों के साथ व्यवहार
 
-- **Freesound:** वेबसाइट के अपने डाउनलोड बटन से एक-एक ध्वनि, बीच में कम से कम दो सेकंड का विराम। वेबसाइट रुकने को कहे तो ऐप उतनी देर रुकता है।
+- **Freesound:** वेबसाइट के अपने डाउनलोड बटन से एक-एक ध्वनि, बीच में कम से कम दो सेकंड का विराम। वेबसाइट रुकने को कहे तो ऐप उतनी देर रुकता है। Freesound हर खाते को दिन में सीमित डाउनलोड की अनुमति देता है (उसके [सोर्स कोड](https://github.com/MTG/freesound) के अनुसार 200)। सीमा पूरी होने पर ऐप वहीं रुकता है, वह समय बताता है जब Freesound फिर से गिनना शुरू करता है (UTC की आधी रात), और बाकी अगली शुरुआत में डाउनलोड करता है।
 - **BigSoundBank** प्रोग्रामों से कहता है कि ऑडियो फ़ाइलें एक-एक करके न लें और इसकी जगह “Download favorites” देता है ([ai.txt](https://bigsoundbank.com/ai.txt))। ऐप ठीक यही तरीका अपनाता है और डाउनलोड कोई व्यक्ति शुरू करता है। यह वेबसाइट एक ही व्यक्ति का काम है और [दान](https://bigsoundbank.com/donation.html) से चलती है।
 - **OpenGameArt:** ऐप कृति का पेज खोलता है और वहाँ दी गई फ़ाइलें डाउनलोड करता है। अगर आपकी सूची के लिंक का पाठ उनमें से किसी एक का नाम बताता है, जैसे “Frogs (frogs.zip)”, तो केवल वही डाउनलोड होती है। ZIP फ़ाइलें वैसी ही रहती हैं। दो अनुरोधों के बीच कम से कम दस सेकंड का अंतर रहता है, जैसा साइट अपनी [robots.txt](https://opengameart.org/robots.txt) में चाहती है।
 - हर ध्वनि पर उसका अपना लाइसेंस लागू होता है। इस प्रोजेक्ट का इन वेबसाइटों से कोई संबंध नहीं है।

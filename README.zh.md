@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="许可证：Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
   <img alt="Windows、Linux 和 macOS" src="https://img.shields.io/badge/Windows%2010%2B%20%7C%20Linux%20%7C%20macOS%2013%2B-0b5563">
-  <a href="../../releases/latest"><img alt="版本 2.0" src="https://img.shields.io/badge/Version-2.0-success"></a>
+  <a href="../../releases/latest"><img alt="版本 3.0" src="https://img.shields.io/badge/Version-3.0-success"></a>
   <img alt="联网：仅 Freesound、BigSoundBank 和 OpenGameArt" src="https://img.shields.io/badge/Internet-Freesound%2C%20BigSoundBank%20%26%20OpenGameArt%20only-lightgrey">
 </p>
 
@@ -50,10 +50,10 @@
 
 | 系统 | 文件 | 首次启动 |
 |---|---|---|
-| Windows | `Sound-Downloader-Desktop-v2.0-Windows-x64-Setup.exe` | 运行安装程序。本程序没有付费证书签名，Windows 可能显示“Windows 已保护你的电脑”：请选择 **更多信息 > 仍要运行**。 |
-| Linux | `Sound-Downloader-Desktop-v2.0-Linux-x86_64.AppImage` | 适用于所有发行版：为文件加上执行权限（`chmod +x <文件>`）后启动。 |
-| macOS, Apple 芯片（M1 或更新） | `Sound-Downloader-Desktop-v2.0-macOS-arm64.tar.xz` | 双击解压文件，或在终端中运行 `tar -xf <文件>`，然后将应用移到“应用程序”。它未经 Apple 公证，因此 macOS 会阻止首次启动：打开 **系统设置 > 隐私与安全性**，选择 **仍要打开**。 |
-| macOS, Intel 处理器 | `Sound-Downloader-Desktop-v2.0-macOS-x64.tar.xz` | ↑ |
+| Windows | `Sound-Downloader-Desktop-v3.0-Windows-x64-Setup.exe` | 运行安装程序。本程序没有付费证书签名，Windows 可能显示“Windows 已保护你的电脑”：请选择 **更多信息 > 仍要运行**。 |
+| Linux | `Sound-Downloader-Desktop-v3.0-Linux-x86_64.AppImage` | 适用于所有发行版：为文件加上执行权限（`chmod +x <文件>`）后启动。 |
+| macOS, Apple 芯片（M1 或更新） | `Sound-Downloader-Desktop-v3.0-macOS-arm64.tar.xz` | 双击解压文件，或在终端中运行 `tar -xf <文件>`，然后将应用移到“应用程序”。它未经 Apple 公证，因此 macOS 会阻止首次启动：打开 **系统设置 > 隐私与安全性**，选择 **仍要打开**。 |
+| macOS, Intel 处理器 | `Sound-Downloader-Desktop-v3.0-macOS-x64.tar.xz` | ↑ |
 
 ## 使用方法
 
@@ -80,7 +80,7 @@
 
 ## 如何对待这些网站
 
-- **Freesound：** 通过网站自己的下载按钮逐个下载，每次至少间隔两秒。如果网站要求等待，应用会按其要求的时间等待。
+- **Freesound：** 通过网站自己的下载按钮逐个下载，每次至少间隔两秒。如果网站要求等待，应用会按其要求的时间等待。Freesound 对每个账户每天的下载次数有限制（根据其[源代码](https://github.com/MTG/freesound)为 200 次）。达到上限后，应用会停止该网站的下载，显示 Freesound 重新计数的时间（UTC 午夜），并在下次开始时下载剩余部分。
 - **BigSoundBank** 请程序不要逐个获取音频文件，而是提供“Download favorites”（[ai.txt](https://bigsoundbank.com/ai.txt)）。应用正是使用这种方式，并由真人开始下载。该网站由一个人制作，依靠[捐款](https://bigsoundbank.com/donation.html)维持。
 - **OpenGameArt：** 应用打开作品页面并下载其中列出的文件。如果列表中的链接文字写明了某个文件，例如“Frogs (frogs.zip)”，则只下载该文件。ZIP 文件保持原样。两次请求之间至少间隔十秒，这是该网站在其 [robots.txt](https://opengameart.org/robots.txt) 中的要求。
 - 每个声音适用其自身的许可。本项目与这些网站均无关联。
